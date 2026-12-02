@@ -58,7 +58,7 @@ export const MODES = [
   },
   {
     id: 'wireworld', name: 'Wireworld 3D', kind: 'Circuits',
-    about: "Wireworld, the cellular automaton for digital circuits, in three dimensions. Electrons run along wires: a head becomes a tail, a tail becomes wire, and a wire becomes a head when 1 or 2 of its 26 neighbours are heads. In 3D, wires cross by passing over each other. It computes on the CPU, in a background thread, and steps and plays backwards too.",
+    about: "Wireworld, Brian Silverman's cellular automaton for digital circuits (1987), in three dimensions. Electrons run along wires: a head becomes a tail, a tail becomes wire, and a wire becomes a head when 1 or 2 of its 26 neighbours are heads. In 3D, wires cross by passing over each other. Its best-known circuit is David Moore and Mark Owen's Wireworld computer; the circuits here were designed for the lab. It computes on the CPU, in a background thread, and steps and plays backwards too.",
   },
 ];
 

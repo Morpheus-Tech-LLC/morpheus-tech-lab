@@ -16,7 +16,7 @@
 |----------------------|--------------------------|
 | **Creator:** | <a href="https://github.com/wmauz677" target="_blank" rel="noopener noreferrer">Weston Mauz</a> |
 | **Company:** | Morpheus Tech LLC |
-| **Release:** | v2.0.0 - December 1st, 2026 |
+| **Release:** | v2.0.1 - December 2nd, 2026 |
 | **Lab** | <a href="https://lab.morpheustech.net/" target="_blank" rel="noopener noreferrer">lab.morpheustech.net</a> |
 | **Company** | <a href="https://morpheustech.net/" target="_blank" rel="noopener noreferrer">morpheustech.net</a> |
 
@@ -130,7 +130,7 @@ The 3D model was determined to be best represented mathematically by a three dim
 | **Game of Life 2D** | Conway's Life on a flat board of up to 8,192² cells, under any rule, with a paint tool and RLE import and export |
 | **Rule 30** | Wolfram's elementary automaton, scrolling without end, and the lab's own 2D variant, flat or stacked in 3D |
 | **Abelian Sandpile** | Grains of sand that topple into fractal patterns, on a flat pile or filling a cube |
-| **Wireworld 3D** | The automaton for digital circuits, in 3D: logic gates, adders, a Rule 30 machine and a Game of Life computer, with a circuit editor |
+| **Wireworld 3D** | Brian Silverman's automaton for digital circuits, in 3D: logic gates, adders, a Rule 30 machine and a Game of Life computer, with a circuit editor |
 | **Sine Wave** | A smooth wave field, a visual reference |
 
 ### Also in the lab
