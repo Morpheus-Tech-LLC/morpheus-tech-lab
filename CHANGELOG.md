@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/); they are the annotat
 
 ## [Unreleased]
 
+### Fixed
+- Wireworld 3D now credits Wireworld's inventor, Brian Silverman (1987), and David Moore and
+  Mark Owen, whose Wireworld computer is its best-known circuit, in the mode's About text, the
+  manual and the README. The circuits in the mode were designed for the lab.
+
 ## [2.0.0] — 2026-12-01
 
 A milestone release, given a major version for its new modes: nothing in it breaks a URL, a

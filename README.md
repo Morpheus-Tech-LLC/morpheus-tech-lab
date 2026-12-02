@@ -130,7 +130,7 @@ The 3D model was determined to be best represented mathematically by a three dim
 | **Game of Life 2D** | Conway's Life on a flat board of up to 8,192² cells, under any rule, with a paint tool and RLE import and export |
 | **Rule 30** | Wolfram's elementary automaton, scrolling without end, and the lab's own 2D variant, flat or stacked in 3D |
 | **Abelian Sandpile** | Grains of sand that topple into fractal patterns, on a flat pile or filling a cube |
-| **Wireworld 3D** | The automaton for digital circuits, in 3D: logic gates, adders, a Rule 30 machine and a Game of Life computer, with a circuit editor |
+| **Wireworld 3D** | Brian Silverman's automaton for digital circuits, in 3D: logic gates, adders, a Rule 30 machine and a Game of Life computer, with a circuit editor |
 | **Sine Wave** | A smooth wave field, a visual reference |
 
 ### Also in the lab
