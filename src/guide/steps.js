@@ -166,6 +166,22 @@ export const SOURCES = {
     url: 'https://doi.org/10.25088/ComplexSystems.15.1.1',
     short: 'Cook 2004',
   },
+  dewdney1990: {
+    authors: 'A. K. Dewdney',
+    year: 1990,
+    title: 'Computer Recreations: The cellular automata programs that create Wireworld, Rugworld and other diversions',
+    venue: 'Scientific American 262 (1), 146–149',
+    url: 'https://doi.org/10.1038/scientificamerican0190-146',
+    short: 'Dewdney 1990',
+  },
+  wireworldComputer: {
+    authors: 'David Moore and Mark Owen',
+    year: 2004,
+    title: 'The Wireworld computer',
+    venue: 'quinapalus.com',
+    url: 'https://www.quinapalus.com/wi-index.html',
+    short: 'Moore and Owen 2004',
+  },
   brown2023: {
     authors: 'Nico Brown, Carson Cheng, Tanner Jacobi, Maia Karpovich, Matthias Merzenich, David Raucci and Mitchell Riley',
     year: 2023,
@@ -348,12 +364,12 @@ export const STEPS = [
     id: 'compute',
     title: 'Rules that compute, build and heal',
     body: [
-      'Some automata can compute anything a computer can: Rule 110, a single row of cells, is among the simplest systems known to, as Matthew Cook proved. In 2023, seven researchers proved that Life has oscillators of every period, ending a search of decades. And Life keeps yielding new ships: Gemini (2010) moves by building a copy of itself, and Sir Robin (2018) travels like a chess knight.',
+      'Some automata can compute anything a computer can: Rule 110, a single row of cells, is among the simplest systems known to, as Matthew Cook proved. Brian Silverman’s Wireworld (1987) was made for circuits: electrons run along wires, and David Moore and Mark Owen built a computer in it that calculates prime numbers. The lab runs Wireworld in 3D. In 2023, seven researchers proved that Life has oscillators of every period, ending a search of decades. And Life keeps yielding new ships: Gemini (2010) moves by building a copy of itself, and Sir Robin (2018) travels like a chess knight.',
       'In the 1940s John von Neumann designed a self-reproducing automaton whose instructions are copied separately from the machine that reads them, the division of labour living cells were later found to use with DNA. Today, neural cellular automata learn rules that grow a shape from one cell and repair it after damage.',
     ],
     scene: 'rule110',
     alt: 'Rule 110 running from a random row in a narrow panel, its structures travelling across a regular background, beside seven of Life’s oscillators running in place, each labelled with its period: the blinker (2), the pulsar (3), the mold (4), octagon 2 (5), the figure eight (8), the tumbler (14) and the pentadecathlon (15).',
-    sources: ['cook2004', 'brown2023', 'gemini', 'sirRobin', 'vonNeumann1966', 'mordvintsev2020'],
+    sources: ['cook2004', 'dewdney1990', 'wireworldComputer', 'brown2023', 'gemini', 'sirRobin', 'vonNeumann1966', 'mordvintsev2020'],
   },
   {
     id: 'yours',

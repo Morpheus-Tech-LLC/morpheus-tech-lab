@@ -55,6 +55,7 @@ test('the words say what the tests of the automata check', () => {
   assert.match(text('rule30'), /256 possible rules/);
   assert.match(text('lab'), /B9,10\/S5–15/);
   assert.match(text('lab'), /17 on a face, 11 on an edge, 7 at a corner/);
+  assert.match(text('compute'), /Brian Silverman’s Wireworld \(1987\)/, 'the guide credits Wireworld’s inventor');
 });
 
 /** A 2D context that does nothing, but fails on a drawing call that doesn't exist. */
