@@ -4,6 +4,10 @@
 // plays with it (scenes.js), and the works it cites, so the people behind each finding get the
 // credit. Every claim was checked against its source; a test checks that each cited key exists
 // and that every source is cited. No DOM.
+//
+// Sources and credits is the one page that lists every work the lab draws on (#262): the ones
+// the steps cite, and, as ALSO_IN_LAB, the ones used elsewhere: in a mode, a seed or the Atlas.
+// Anything new the lab draws on gets its source here, in the same pull request.
 
 /**
  * @typedef {object} Source
@@ -56,6 +60,13 @@ export const SOURCES = {
     venue: 'Scientific American 224 (2), 112–117',
     url: 'https://doi.org/10.1038/scientificamerican0271-112',
     short: 'Gardner 1971',
+  },
+  acorn: {
+    authors: 'LifeWiki contributors',
+    title: 'Acorn',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Acorn',
+    short: 'LifeWiki: Acorn',
   },
   rPentomino: {
     authors: 'LifeWiki contributors',
@@ -190,6 +201,48 @@ export const SOURCES = {
     url: 'https://arxiv.org/abs/2312.02799',
     short: 'Brown et al. 2023',
   },
+  pulsar: {
+    authors: 'LifeWiki contributors',
+    title: 'Pulsar',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Pulsar',
+    short: 'LifeWiki: Pulsar',
+  },
+  mold: {
+    authors: 'LifeWiki contributors',
+    title: 'Mold',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Mold',
+    short: 'LifeWiki: Mold',
+  },
+  octagon2: {
+    authors: 'LifeWiki contributors',
+    title: 'Octagon 2',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Octagon_2',
+    short: 'LifeWiki: Octagon 2',
+  },
+  figureEight: {
+    authors: 'LifeWiki contributors',
+    title: 'Figure eight',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Figure_eight',
+    short: 'LifeWiki: Figure eight',
+  },
+  tumbler: {
+    authors: 'LifeWiki contributors',
+    title: 'Tumbler',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Tumbler',
+    short: 'LifeWiki: Tumbler',
+  },
+  pentadecathlon: {
+    authors: 'LifeWiki contributors',
+    title: 'Pentadecathlon',
+    venue: 'LifeWiki, the wiki of the Game of Life community',
+    url: 'https://conwaylife.com/wiki/Pentadecathlon',
+    short: 'LifeWiki: Pentadecathlon',
+  },
   gemini: {
     authors: 'Andrew J. Wade',
     year: 2010,
@@ -245,6 +298,30 @@ export const SOURCES = {
     venue: 'Mathematical Medicine and Biology 22, 163–186',
     url: 'https://doi.org/10.1093/imammb/dqi005',
     short: 'Anderson 2005',
+  },
+  packardWolfram1985: {
+    authors: 'Norman H. Packard and Stephen Wolfram',
+    year: 1985,
+    title: 'Two-dimensional cellular automata',
+    venue: 'Journal of Statistical Physics 38 (5–6), 901–946',
+    url: 'https://doi.org/10.1007/BF01010423',
+    short: 'Packard, Wolfram 1985',
+  },
+  perlin1985: {
+    authors: 'Ken Perlin',
+    year: 1985,
+    title: 'An image synthesizer',
+    venue: 'ACM SIGGRAPH Computer Graphics 19, 287–296',
+    url: 'https://doi.org/10.1145/325165.325247',
+    short: 'Perlin 1985',
+  },
+  worley1996: {
+    authors: 'Steven Worley',
+    year: 1996,
+    title: 'A cellular texture basis function',
+    venue: 'Proceedings of the 23rd annual conference on Computer graphics and interactive techniques (SIGGRAPH ’96), 291–294',
+    url: 'https://doi.org/10.1145/237170.237267',
+    short: 'Worley 1996',
   },
   chan2019: {
     authors: 'Bert Wang-Chak Chan',
@@ -369,7 +446,11 @@ export const STEPS = [
     ],
     scene: 'rule110',
     alt: 'Rule 110 running from a random row in a narrow panel, its structures travelling across a regular background, beside seven of Life’s oscillators running in place, each labelled with its period: the blinker (2), the pulsar (3), the mold (4), octagon 2 (5), the figure eight (8), the tumbler (14) and the pentadecathlon (15).',
-    sources: ['cook2004', 'dewdney1990', 'wireworldComputer', 'brown2023', 'gemini', 'sirRobin', 'vonNeumann1966', 'mordvintsev2020'],
+    sources: [
+      'cook2004', 'dewdney1990', 'wireworldComputer', 'brown2023',
+      'pulsar', 'mold', 'octagon2', 'figureEight', 'tumbler', 'pentadecathlon',
+      'gemini', 'sirRobin', 'vonNeumann1966', 'mordvintsev2020',
+    ],
   },
   {
     id: 'yours',
@@ -384,6 +465,18 @@ export const STEPS = [
     finale: true,
   },
 ];
+
+/**
+ * Works the lab draws on that no step cites, with where the lab uses each, as Sources and
+ * credits lists them after the steps' sources, under Also in the lab. Read "In …".
+ * @type {Record<string, string>}
+ */
+export const ALSO_IN_LAB = {
+  acorn: 'Game of Life 2D, as the Acorn seed',
+  perlin1985: 'Game of Life 3D, as the Perlin noise shape for a seed',
+  worley1996: 'Game of Life 3D, as the Worley noise shape for a seed',
+  packardWolfram1985: 'the Atlas, which cites it',
+};
 
 /** The sources in the order the guide first cites them, as Sources and credits lists them. */
 export function sourcesInOrder(steps = STEPS) {

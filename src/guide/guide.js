@@ -4,10 +4,10 @@
 // the Contests banner. Each step's words (steps.js) come with an animation (scenes.js) on the
 // guide's own 2D canvas; the lab's WebGL view waits behind it, paused. A step can link to the
 // section of the Atlas (src/atlas/) that explains it further. The last page lists every source the
-// tour cites. The Guide button stays above the guide, pressed, and closes it, as do
+// tour cites, then, under Also in the lab, every other work the lab draws on. The Guide button stays above the guide, pressed, and closes it, as do
 // Close and Esc. Sets only textContent.
 
-import { STEPS, SOURCES, sourcesInOrder, citation } from './steps.js';
+import { STEPS, SOURCES, ALSO_IN_LAB, sourcesInOrder, citation } from './steps.js';
 import { SCENES } from './scenes.js';
 
 const SOURCES_PAGE = STEPS.length;
@@ -57,6 +57,7 @@ export function initGuide(options) {
     finale: $('guide-finale'),
     sources: $('guide-sources'),
     sourcesList: $('guide-sources-list'),
+    sourcesAlso: $('guide-sources-also'),
     back: $('guide-back'),
     next: $('guide-next'),
     dots: $('guide-dots'),
@@ -112,28 +113,37 @@ function sourceLink(key, text) {
 }
 
 function buildSources() {
-  els.sourcesList.replaceChildren();
-  for (const key of sourcesInOrder()) {
-    const source = SOURCES[key];
-    const li = document.createElement('li');
-    const head = document.createElement('span');
-    head.textContent = `${source.authors}${source.year ? ` (${source.year})` : ''}. `;
-    const title = document.createElement('cite');
-    title.textContent = source.title;
-    const venue = document.createElement('span');
-    venue.textContent = `. ${source.venue}.`;
-    li.append(head, title, venue);
-    if (source.url) {
-      li.append(' ');
-      li.append(sourceLink(key, source.url.replace(/^https:\/\//, '')));
-    }
-    const steps = STEPS.filter((step) => step.sources.includes(key)).map((step) => STEPS.indexOf(step));
-    const where = document.createElement('span');
-    where.className = 'guide-source-steps';
-    where.textContent = ` Cited in step${steps.length > 1 ? 's' : ''} ${steps.map((i) => i + 1).join(', ')}.`;
-    li.append(where);
-    els.sourcesList.append(li);
+  const cited = sourcesInOrder();
+  els.sourcesList.replaceChildren(...cited.map((key) => {
+    const steps = STEPS.filter((step) => step.sources.includes(key)).map((step) => STEPS.indexOf(step) + 1);
+    return sourceItem(key, ` Cited in step${steps.length > 1 ? 's' : ''} ${steps.join(', ')}.`);
+  }));
+  if (!els.sourcesAlso) return;
+  // Numbered on from the steps' sources: one list of every work, in two parts
+  els.sourcesAlso.start = cited.length + 1;
+  els.sourcesAlso.replaceChildren(...Object.entries(ALSO_IN_LAB).map(([key, where]) => sourceItem(key, ` In ${where}.`)));
+}
+
+/** One work in Sources and credits: authors (year). Title. Venue. Link. Where it's used. */
+function sourceItem(key, whereText) {
+  const source = SOURCES[key];
+  const li = document.createElement('li');
+  const head = document.createElement('span');
+  head.textContent = `${source.authors}${source.year ? ` (${source.year})` : ''}. `;
+  const title = document.createElement('cite');
+  title.textContent = source.title;
+  const venue = document.createElement('span');
+  venue.textContent = `. ${source.venue}.`;
+  li.append(head, title, venue);
+  if (source.url) {
+    li.append(' ');
+    li.append(sourceLink(key, source.url.replace(/^https:\/\//, '')));
   }
+  const where = document.createElement('span');
+  where.className = 'guide-source-steps';
+  where.textContent = whereText;
+  li.append(where);
+  return li;
 }
 
 /** Opens the guide, at its first step or the one given. */

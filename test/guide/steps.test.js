@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, SOURCES, sourcesInOrder, citation } from '../../src/guide/steps.js';
+import { STEPS, SOURCES, ALSO_IN_LAB, sourcesInOrder, citation } from '../../src/guide/steps.js';
 import { SCENES } from '../../src/guide/scenes.js';
 import { camera, visibleFaces, fitBox } from '../../src/guide/iso.js';
 import { World } from '../../src/unbounded/world.js';
@@ -26,10 +26,15 @@ test('ten steps, each with a title, words, an animation, a description of it and
   assert.equal(STEPS.at(-1).finale, true);
 });
 
-test('every source a step cites exists, and every source is cited', () => {
+test('every source a step cites exists, and every source is cited by a step or listed under Also in the lab', () => {
   const cited = new Set(STEPS.flatMap((s) => s.sources));
   for (const key of cited) assert.ok(SOURCES[key], `${key} is in SOURCES`);
-  for (const key of Object.keys(SOURCES)) assert.ok(cited.has(key), `${key} is cited by a step`);
+  for (const [key, where] of Object.entries(ALSO_IN_LAB)) {
+    assert.ok(SOURCES[key], `${key}, under Also in the lab, is in SOURCES`);
+    assert.ok(!cited.has(key), `${key} is listed once: a step cites it, so it isn't under Also in the lab`);
+    assert.ok(where.length > 5 && !where.endsWith('.'), `${key} says where the lab uses it`);
+  }
+  for (const key of Object.keys(SOURCES)) assert.ok(cited.has(key) || ALSO_IN_LAB[key], `${key} is cited by a step or listed under Also in the lab`);
   assert.deepEqual(new Set(sourcesInOrder()), cited);
   assert.equal(sourcesInOrder()[0], STEPS[0].sources[0], 'in the order the guide first cites them');
 });

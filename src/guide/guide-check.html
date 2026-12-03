@@ -61,7 +61,7 @@
     for (const id of ['guide-backdrop', 'guide', 'top-actions']) document.body.append(page.getElementById(id));
 
     const { initGuide, isGuideOpen } = await import('/src/guide/guide.js');
-    const { STEPS, SOURCES, sourcesInOrder } = await import('/src/guide/steps.js');
+    const { STEPS, SOURCES, ALSO_IN_LAB, sourcesInOrder } = await import('/src/guide/steps.js');
     const calls = [];
     let playing = true;
     $('playPauseButton').onclick = () => { playing = !playing; calls.push(playing ? 'play' : 'pause'); };
@@ -133,10 +133,15 @@
       $('guide-next').click();
       await sleep(200);
       ok(visible('guide-sources') && !visible('guide-stage') && !visible('guide-text'), 'Next on the last step shows the sources');
-      const items = $('guide-sources-list').children;
-      ok(items.length === sourcesInOrder().length && items.length === Object.keys(SOURCES).length, `Every source is listed (${items.length})`);
-      ok([...items].every((li) => li.querySelector('cite')?.textContent), 'each with its title');
-      ok([...items].filter((li) => li.querySelector('a')).length === Object.values(SOURCES).filter((s) => s.url).length, 'and its link, where it has one');
+      const cited = $('guide-sources-list').children;
+      const also = $('guide-sources-also').children;
+      const items = [...cited, ...also];
+      ok(cited.length === sourcesInOrder().length && also.length === Object.keys(ALSO_IN_LAB).length, `The steps' sources (${cited.length}), then Also in the lab (${also.length})`);
+      ok(items.length === Object.keys(SOURCES).length, `Every source is listed (${items.length})`);
+      ok($('guide-sources-also').start === cited.length + 1, 'numbered on from the steps\' sources');
+      ok([...also].every((li) => li.textContent.includes(' In ')), 'each saying where the lab uses it');
+      ok(items.every((li) => li.querySelector('cite')?.textContent), 'each with its title');
+      ok(items.filter((li) => li.querySelector('a')).length === Object.values(SOURCES).filter((s) => s.url).length, 'and its link, where it has one');
       ok($('guide-next').disabled && $('guide-back').textContent === `Back to step ${STEPS.length}`, 'Next is off; Back returns to the step before');
       $('guide-back').click();
       await sleep(100);

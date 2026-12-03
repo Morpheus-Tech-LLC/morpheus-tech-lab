@@ -320,9 +320,11 @@ src/
   contests/race-bench.html Not bundled: a dev page (/src/contests/race-bench.html under `npm run dev`) that measures
                          what racing #1 costs a Speed run (#149): runs with and without the race in turn, then
                          their means, spread and Welch's t
-  guide/                 The guide (#159): a short tour of cellular automata, with every source it cites
-  guide/steps.js         The ten steps' words, each one's animation and sources, and SOURCES: every cited work's
-                         authors, year, title, venue and link (no DOM; tested in Node)
+  guide/                 The guide (#159): a short tour of cellular automata, and Sources and credits, the list
+                         of every work the lab draws on
+  guide/steps.js         The ten steps' words, each one's animation and sources; SOURCES, every work the lab
+                         draws on, with its authors, year, title, venue and link; and ALSO_IN_LAB, the works no
+                         step cites, with where the lab uses each (no DOM; tested in Node)
   guide/automata.js      The small automata the animations run, written for the lab: elementary rules (Rule 30,
                          Rule 110), Life on the plane and on a torus, RLE patterns, the lab's default rule and the four
                          cases step 6 shows it deciding (CASES_3D), the HPP lattice gas,
@@ -343,7 +345,7 @@ src/
                          digits of 2^e, and the dual of a rule (no DOM; tested)
   atlas/markup.js        The paper's inline markup (^{} _{} *…* [cite:…] [§…]) parsed into a tree (no DOM; tested)
   atlas/paper.js         The paper as data: its sections and their blocks, its revision and how to cite it, and the
-                         sources it cites beyond the guide's SOURCES; every count comes from counts.js (no DOM; tested)
+                         sources it cites, from the guide's SOURCES; every count comes from counts.js (no DOM; tested)
   atlas/atlas.js         The Atlas on the page: the Atlas button opens and closes it, its contents, Back, Next, the
                          arrow keys and Esc, the Sources page, pausing the lab behind it (isAtlasOpen(), which
                          animate() checks); Guide and Contests close it first. Builds formulas with the DOM; sets
@@ -703,6 +705,11 @@ src/
   them. This is public, Apache-2.0-licensed code; anything committed is given away and disclosed.
   Write new demos from scratch, for the CPU first: the CPU path is the reference, and a GPU
   path is optional and must match it exactly. Libraries come in as npm dependencies, not copies.
+- **Credit what the lab draws on.** Original code can still rest on others' work: a rule, a
+  pattern, a method or a paper. The pull request that brings one in adds its source to
+  `SOURCES` in `src/guide/steps.js`, cited by a guide step or listed in `ALSO_IN_LAB` with where
+  the lab uses it, so the guide's **Sources and credits** lists every work the lab draws on.
+  Name the people in the mode's own text too, where it describes the work.
 - No secrets, tokens, internal hostnames, or paths outside this repo. The repo and the site are
   public.
 - Don't load anything the page needs from a third party's servers (fonts, scripts, styles): each

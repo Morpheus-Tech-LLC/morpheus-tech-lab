@@ -3,8 +3,8 @@
 // The Atlas's working paper (#185, #186), as data: its sections, each a list of blocks whose text
 // uses markup.js's inline markup, and the works it cites. Every count it prints is computed by
 // counts.js as the module loads, so the words and the numbers can't drift apart; a test checks
-// counts.js against computations of its own. Sources shared with the guide come from its
-// SOURCES, not copies. No DOM.
+// counts.js against computations of its own. Its sources are the guide's SOURCES, not copies.
+// No DOM.
 
 import { SOURCES as GUIDE_SOURCES, citation } from '../guide/steps.js';
 import {
@@ -13,20 +13,12 @@ import {
 
 export { citation };
 
-/** Works the paper cites that the guide doesn't. Same shape as the guide's sources. */
-export const ATLAS_SOURCES = {
-  packardWolfram1985: {
-    authors: 'Norman H. Packard and Stephen Wolfram',
-    year: 1985,
-    title: 'Two-dimensional cellular automata',
-    venue: 'Journal of Statistical Physics 38 (5–6), 901–946',
-    url: 'https://doi.org/10.1007/BF01010423',
-    short: 'Packard, Wolfram 1985',
-  },
-};
-
-/** Every work the paper may cite, by key. */
-export const SOURCES = { ...GUIDE_SOURCES, ...ATLAS_SOURCES };
+/**
+ * Every work the paper may cite, by key: the guide's sources, since the guide's Sources and
+ * credits lists every work the lab draws on (#262). One the guide's steps don't cite is listed
+ * there under Also in the lab (ALSO_IN_LAB), and a test checks it is.
+ */
+export const SOURCES = GUIDE_SOURCES;
 
 export const TITLE = 'An atlas of Life in 3D';
 export const SUBTITLE = 'A working paper on Game of Life 3D: its rules, what lives in them, and what is still unknown';

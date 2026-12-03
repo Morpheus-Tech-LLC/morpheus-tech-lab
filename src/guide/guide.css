@@ -257,6 +257,12 @@ body.guide-open .top-actions {
   line-height: 1.6;
   color: #aab6c8;
 }
+.guide-sources-heading {
+  margin: 8px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
 .guide-sources-list {
   margin: 0;
   padding-left: 2.4em;
