@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/); they are the annotat
 
 ## [Unreleased]
 
+### Fixed
+- The guide credits Wireworld too: step 9 names Brian Silverman, who devised it in 1987, and
+  David Moore and Mark Owen, who built a computer in it, and Sources and credits lists A. K.
+  Dewdney's 1990 Scientific American column and Moore and Owen's write-up of the computer.
+
 ## [2.0.1] — 2026-12-02
 
 ### Changed
