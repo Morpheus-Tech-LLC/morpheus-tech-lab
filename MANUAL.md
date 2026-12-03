@@ -107,7 +107,8 @@ one Chrome tab could take about 6 GB; 512 MB is the cautious choice for phones a
 what they are, Rule 30, Conway's Game of Life and what lives in it, Game of Life 3D and this
 lab's own rules, and what cellular automata have shown in biology, physics, engineering and
 mathematics. Each step comes with an animation running the rule it describes, and names its
-sources; **Sources and credits** lists every work the guide cites. Back, Next, the dots and the
+sources; **Sources and credits** lists every work the lab draws on: the ones the guide cites,
+then, under **Also in the lab**, the ones used in its modes, their seeds and the Atlas. Back, Next, the dots and the
 arrow keys move through it; Close, Esc or Guide again closes it, and a playing simulation, paused
 while it was open, plays on.
 

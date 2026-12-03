@@ -7,11 +7,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SECTIONS, PARTS, READABLE, SOURCES, TITLE, SUBTITLE, ABSTRACT, ATLAS_SOURCES, NUMBERS, HOW_TO_CITE, REVISION, sourcesInOrder, citedKeys,
+  SECTIONS, PARTS, READABLE, SOURCES, TITLE, SUBTITLE, ABSTRACT, NUMBERS, HOW_TO_CITE, REVISION, sourcesInOrder, citedKeys,
   sectionLinks, blockTexts, countCell,
 } from '../../src/atlas/paper.js';
 import { parseInline, plainText, nodesOfType } from '../../src/atlas/markup.js';
-import { STEPS } from '../../src/guide/steps.js';
+import { STEPS, ALSO_IN_LAB } from '../../src/guide/steps.js';
 
 const words = (sections = SECTIONS) => blockTexts(sections).map(({ text }) => plainText(parseInline(text))).join('\n');
 const section = (id) => SECTIONS.find((s) => s.id === id);
@@ -71,15 +71,14 @@ test('every block parses, and every block is a kind the page can build', () => {
   }
 });
 
-test('every source cited exists, every source of the paper’s own is cited, and section links lead to written sections', () => {
+test('every source cited exists, the guide’s Sources and credits lists it, and section links lead to written sections', () => {
   const cited = new Set(citedKeys());
-  for (const key of cited) assert.ok(SOURCES[key], `${key} is a source`);
-  for (const key of Object.keys(ATLAS_SOURCES)) assert.ok(cited.has(key), `${key} is cited`);
-  assert.deepEqual(new Set(sourcesInOrder()), cited);
-  for (const [key, source] of Object.entries(ATLAS_SOURCES)) {
-    for (const field of ['authors', 'title', 'venue', 'short', 'url']) assert.ok(source[field], `${key}.${field}`);
-    assert.match(source.url, /^https:\/\//);
+  const stepsCite = new Set(STEPS.flatMap((step) => step.sources));
+  for (const key of cited) {
+    assert.ok(SOURCES[key], `${key} is a source`);
+    assert.ok(stepsCite.has(key) || ALSO_IN_LAB[key], `${key} is in the guide's Sources and credits`);
   }
+  assert.deepEqual(new Set(sourcesInOrder()), cited);
   const links = sectionLinks();
   assert.ok(links.length > 0);
   for (const id of links) assert.ok(READABLE.some((s) => s.id === id), `[§${id}] leads to a written section`);

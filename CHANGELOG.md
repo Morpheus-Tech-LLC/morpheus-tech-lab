@@ -7,6 +7,23 @@ versions follow [Semantic Versioning](https://semver.org/); they are the annotat
 
 ## [Unreleased]
 
+## [2.0.2] — 2026-12-03
+
+### Changed
+- The guide's Sources and credits lists every work the lab draws on (#262). After the works the
+  guide cites comes **Also in the lab**, for those used elsewhere, each saying where: Packard and
+  Wolfram (1985), which the Atlas cites, the Acorn seed in Game of Life 2D, and Perlin and Worley
+  noise, two of Game of Life 3D's seed shapes. Step 9 cites the six oscillators it shows.
+  AGENTS.md asks every pull request that brings in someone's work to add its source there.
+- The README's Resources name the Lex Fridman Podcast correctly, and link the YouTube channels
+  of 3Blue1Brown, Numberphile and the podcast, Stephen Wolfram's site and MIT's Center for Bits
+  and Atoms.
+
+### Fixed
+- The guide credits Wireworld too: step 9 names Brian Silverman, who devised it in 1987, and
+  David Moore and Mark Owen, who built a computer in it, and Sources and credits lists A. K.
+  Dewdney's 1990 Scientific American column and Moore and Owen's write-up of the computer.
+
 ## [2.0.1] — 2026-12-02
 
 ### Changed
