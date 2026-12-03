@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/); they are the annotat
 
 ## [Unreleased]
 
+## [2.0.2] — 2026-12-03
+
 ### Changed
 - The guide's Sources and credits lists every work the lab draws on (#262). After the works the
   guide cites comes **Also in the lab**, for those used elsewhere, each saying where: Packard and
