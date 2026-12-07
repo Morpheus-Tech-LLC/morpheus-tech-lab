@@ -31,10 +31,17 @@ package's `version` in `package-lock.json`, and the **Release** line in `README.
 
 ## Changelog
 
-`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each pull
-request adds its lines under `## [Unreleased]`, in the right group (`Added`, `Changed`,
-`Deprecated`, `Removed`, `Fixed`, `Security`). At release, that heading becomes
-`## [X.Y.Z] — YYYY-MM-DD`, and a fresh, empty `## [Unreleased]` goes above it.
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with its
+groups `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` and `Security`. A pull request
+doesn't edit it. It adds its lines as a **fragment**, a file of its own in `changelog.d/`, named
+`<issue>.<group>.md` (or `<short-name>.<group>.md` for a small fix with no issue), as
+[changelog.d/README.md](changelog.d/README.md) describes. Unique names can't conflict, so two
+pull requests' changelog lines never do. `npm test` checks every fragment.
+
+At release, `npm run changelog` moves each fragment's lines into its group under
+`## [Unreleased]`, in issue order and with the issue's number, and deletes the fragments. That
+heading then becomes `## [X.Y.Z] — YYYY-MM-DD`, and a fresh, empty `## [Unreleased]` goes above
+it.
 
 ## Merge commits
 
@@ -64,9 +71,10 @@ gh pr merge 123 --merge --subject "<its title> (#123)" --body "Resolves #45"
 Maintainers release from a clone of the lab itself, not a fork: in these steps and the hotfix
 below, `origin` is the lab.
 
-1. **Decide the version** from what is under `[Unreleased]`, using the rules above.
-2. **Prepare on a branch off `development`.** One prep commit moves `[Unreleased]` to
-   `## [X.Y.Z] — YYYY-MM-DD` and updates the mirrors (`package.json`, the lockfile root, the
+1. **Decide the version** from what is under `[Unreleased]` and in `changelog.d/`, using the
+   rules above.
+2. **Prepare on a branch off `development`.** One prep commit runs `npm run changelog`, moves
+   `[Unreleased]` to `## [X.Y.Z] — YYYY-MM-DD` and updates the mirrors (`package.json`, the lockfile root, the
    README's Release line). `development` takes changes only by pull request, so open one titled
    `Release prep X.Y.Z` and merge it once its checks pass. An agent may draft this commit's changes.
 3. **Open a pull request from `development` to `main`** titled `Release X.Y.Z`. Its description
@@ -95,7 +103,8 @@ below, `origin` is the lab.
 For a fix that cannot wait for the next release from `development`:
 
 1. Branch `hotfix/X.Y.Z` from the tag being fixed, e.g. `git switch -c hotfix/1.5.1 v1.5.0`.
-2. Make the fix, bump the mirrors and add a `## [X.Y.Z] — YYYY-MM-DD` changelog section.
+2. Make the fix, bump the mirrors and add a `## [X.Y.Z] — YYYY-MM-DD` changelog section by
+   hand: a hotfix branch starts from a tag, so it has no fragments to collect.
 3. Open a pull request from `hotfix/X.Y.Z` to `main` titled `Hotfix X.Y.Z`, and merge it with a
    merge commit: `Hotfix X.Y.Z (#N)` ([Merge commits](#merge-commits)).
 4. Tag and deploy as in steps 4 and 5 above.

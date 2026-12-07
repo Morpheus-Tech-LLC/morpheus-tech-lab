@@ -36,5 +36,5 @@ changes on screen. -->
 - [ ] This pull request targets `development`, not `main`.
 - [ ] It resolves one issue labelled `ready` or `in progress`, or it is a small fix, such as a typo or a broken link.
 - [ ] Every commit is signed off (`git commit -s`). See [CONTRIBUTING.md](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/blob/development/CONTRIBUTING.md#sign-off-your-commits-dco).
-- [ ] There is a line under `## [Unreleased]` in `CHANGELOG.md`.
+- [ ] There is a changelog fragment in `changelog.d/` (see its README), and `CHANGELOG.md` is unchanged.
 - [ ] `npm run build` and `npm test` pass.

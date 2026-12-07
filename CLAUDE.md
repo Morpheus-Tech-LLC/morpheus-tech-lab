@@ -34,6 +34,7 @@ Everything committed here is published: the source on GitHub, the build on the o
 | `npm test` | Run the tests (Node's built-in `node:test`, in `test/`) |
 | `npm run preview` | Serve the built `dist/` locally, also on 5180 |
 | `npm run deploy` | Build, then publish `dist/` to the `gh-pages` branch, which is live at once |
+| `npm run changelog` | At release: move `changelog.d/`'s fragments into `CHANGELOG.md` (`-- --check` only checks them) |
 | `npm run brand:check` | Fail if a pinned brand file no longer matches `brand.lock` |
 | `npm run brand:sync -- brand/vX.Y.Z --org <brand repo>` | Maintainers only: re-pin the brand from a local clone of the private brand repo at a released tag |
 
