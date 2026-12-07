@@ -33,7 +33,7 @@ export const HOW_TO_CITE =
 export const ABSTRACT = [
   'Conway’s Game of Life is one rule on a flat grid, and decades of exploring it have found still lifes, oscillators of every period and ships of many speeds. Game of Life 3D moves the game into space, where each cell has 26 neighbours and rules of the same kind number about 18 quadrillion, far more than anyone could run one by one. This atlas maps that space and records what has been found in it.',
   'It begins with the map: what a rule is, the neighbourhoods a cell can see, how many rules each class holds and how constraints narrow them, with every count proved. It goes on to what lives there, citing the Lexicon, the lab’s record of creations and who found them, and to why the lab exists: to explore this space in the open, with anyone who wants to.',
-  'It is a working paper: it is revised as the lab and its community find more, and anyone can question or improve it. The Lexicon joins it in a later revision.',
+  'It is a working paper: it is revised as the lab and its community find more, and anyone can question or improve it. The Lexicon, its record of what has been found and by whom, follows part II.',
 ];
 
 // ---- The numbers, computed ----
@@ -239,7 +239,7 @@ export const SECTIONS = [
     part: 2,
     title: 'What lives in the space',
     summary: 'Still lifes, oscillators, ships and methuselahs, citing the Lexicon.',
-    comingSoon: 'Coming with the Lexicon',
+    comingSoon: 'Coming soon',
     blocks: [],
   },
   {

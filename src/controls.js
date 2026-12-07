@@ -5,7 +5,7 @@ import { initComputeControl, updateComputeControl, onFlatComputeChange } from ".
 import { isExplore, stopExplore, togglePlay, stepOnce, restart, exploreViewChanged, toggleSave, confirmSave, closeSave } from "./explore/explore.js";
 import { initHud, startFromSetup, openSeedEditor } from "./explore/hud.js";
 import { initSettingsHud, openModePopover, openStackedRule30, MODES } from "./hudSettings.js";
-import { contestArena, entrySetup } from "./explore/setup.js";
+import { contestArena, entrySetup, changeSeed, presetSeed } from "./explore/setup.js";
 import { SeedError } from "./explore/seed.js";
 import { isContests, startContests, stopContests, isWatching, closeWatch, watchTogglePlay, watchStep, watchViewChanged } from "./contests/contests.js";
 import { CONTESTS, SEASON } from "./unbounded/contests.js";
@@ -123,6 +123,20 @@ export function initControls() {
     resumeLab,
     // The Atlas button stays clickable above the guide, and takes its place
     beforeOpen: () => isGuideOpen() && closeGuide(() => {}),
+    // A Lexicon entry's Open in Explore (#108): its seed and rules, as Explore's preset of it, in
+    // Explore, from whatever mode was running, as the Mode popover would start Explore
+    openInExplore: (id) => {
+      stopExplore();
+      stopContests();
+      stopFlat();
+      stopWireworld();
+      beforeContests = null;
+      memoryNote(null);
+      state.explore = changeSeed(state.explore, presetSeed(id));
+      state.simulationMode = 'explore';
+      for (const flag of MODE_FLAGS) state[flag] = false;
+      restartExplore();
+    },
   });
   // GPU compute toggle and indicator; in a flat mode it picks what draws the board, at once
   initComputeControl();

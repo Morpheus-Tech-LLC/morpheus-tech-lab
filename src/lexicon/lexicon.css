@@ -1,0 +1,195 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The Lexicon's pages in the Atlas (src/lexicon/, #108): its list of cards, and an entry's page with
+   its own 3D view. Inside .atlas-page, so it takes the Atlas's type and width */
+
+.lexicon-list {
+  display: grid;
+  gap: 10px;
+  margin: 4px auto 8px;
+  padding: 0;
+  list-style: none;
+}
+.lexicon-card {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid rgba(120, 160, 220, 0.25);
+  border-radius: 8px;
+  background: rgba(77, 163, 255, 0.04);
+  cursor: pointer;
+}
+.lexicon-card:hover {
+  border-color: rgba(120, 180, 255, 0.6);
+  background: rgba(77, 163, 255, 0.09);
+}
+.lexicon-card:focus-visible {
+  outline: 2px solid rgba(120, 180, 255, 0.9);
+  outline-offset: 2px;
+}
+.lexicon-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.lexicon-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+.lexicon-kind {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 162, 0, 0.55);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--color-title, rgba(255, 162, 0, 0.85));
+}
+.lexicon-card-line {
+  font-size: 12.5px;
+  color: #c4cfde;
+}
+.lexicon-card-rules {
+  font-size: 12px;
+  color: #b7d4f5;
+}
+.lexicon-credit {
+  font-size: 11.5px;
+  color: #8492a8;
+}
+.atlas-page .lexicon-credit--entry {
+  margin-top: -8px;
+}
+
+/* An entry's view: the canvas at 16:10, its modes, play controls and status */
+.lexicon-viewer {
+  display: grid;
+  gap: 8px;
+  margin: 6px auto 16px;
+}
+.lexicon-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid rgba(120, 160, 220, 0.3);
+  border-radius: 8px;
+  background: #0a0d12;
+}
+.lexicon-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.lexicon-readout {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: rgba(10, 13, 18, 0.75);
+  font-size: 11.5px;
+  color: #d8e2f0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .lexicon-readout {
+    font-size: 10.5px;
+  }
+}
+.lexicon-no-view {
+  margin: 0;
+  padding: 24px;
+  color: #c4cfde;
+}
+.lexicon-modes {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: 1px solid rgba(120, 160, 220, 0.35);
+  border-radius: 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+.lexicon-mode,
+.lexicon-button,
+.lexicon-open {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 0;
+  background: rgba(18, 24, 33, 0.95);
+  color: #d8e2f0;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.lexicon-mode {
+  flex: 1 1 auto; /* a wrapped row fills the group's width */
+}
+.lexicon-mode + .lexicon-mode {
+  border-left: 1px solid rgba(120, 160, 220, 0.25);
+}
+.lexicon-mode[aria-pressed="true"] {
+  background: rgba(77, 163, 255, 0.85);
+  color: #08111d;
+  font-weight: 600;
+}
+.lexicon-mode:disabled,
+.lexicon-button:disabled {
+  color: #5d6878;
+  cursor: not-allowed;
+}
+.lexicon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lexicon-button,
+.lexicon-open {
+  border: 1px solid rgba(120, 160, 220, 0.35);
+  border-radius: 6px;
+}
+.lexicon-mode:focus-visible,
+.lexicon-button:focus-visible,
+.lexicon-open:focus-visible {
+  outline: 2px solid rgba(120, 180, 255, 0.9);
+  outline-offset: 2px;
+}
+.atlas-page .lexicon-status {
+  min-height: 3em;
+  margin: 0;
+  font-size: 12.5px;
+  color: #c4cfde;
+}
+.lexicon-status[data-state="left"] {
+  color: #8fe0b0;
+}
+.lexicon-status[data-state="edge"] {
+  color: #ffb4a8;
+}
+
+.lexicon-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 0 auto 16px;
+  font-size: 12.5px;
+}
+.lexicon-facts dt {
+  color: #8fa2bd;
+}
+.lexicon-facts dd {
+  margin: 0;
+  color: #fff;
+}
+.atlas .atlas-page > .lexicon-open {
+  display: block;
+  margin-bottom: 8px;
+  border-color: rgba(255, 162, 0, 0.6);
+  color: #ffd38a;
+}

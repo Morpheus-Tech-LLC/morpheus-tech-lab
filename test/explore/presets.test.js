@@ -1,20 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Explore's preset seeds (src/explore/presets.js): their cells and rules, where they came from,
-// and their round trip through a seed file; and that each ship (#105) becomes the ship it says,
-// on the lab's own engine.
+// and their round trip through a seed file; and that the ships (#105) are the Lexicon's, whose
+// tests (test/lexicon/) check that each becomes the ship it says.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PRESETS, PRESET_GROUPS, presetById } from '../../src/explore/presets.js';
 import { SHAPES, makeShape, ownRules, initialSetup, changeSeed, presetSeed, configOf, lockOf } from '../../src/explore/setup.js';
-import { World } from '../../src/unbounded/world.js';
-import { step } from '../../src/unbounded/step.js';
 import { shapeSeed, toSeedFile, parseSeedFile } from '../../src/explore/seed.js';
 import { validateRules } from '../../src/unbounded/rules.js';
 import { cubeOfSide } from '../../src/shapeGenerators.js';
 import { state } from '../../src/state.js';
 import { candidate } from '../../scripts/bench/candidates.mjs';
+import { ENTRIES, entryById } from '../../src/lexicon/entries.js';
 
 /** Cells as sorted "x,y,z" keys, to compare sets of cells whatever their order. */
 function keys(flat) {
@@ -69,37 +68,13 @@ test("Spreading noise is the bench's Speed candidate 12345", () => {
 const SHIPS = PRESETS.filter((preset) => preset.group === 'ships');
 const start = () => initialSetup({ size: 10, density: 1 });
 
-/** The cells of a seed under its rules, every generation from 0 to `last`, as sorted keys. */
-function generations(preset, last) {
-  const world = new World({ rules: preset.rules, chunkSize: 8, slabBytes: 1 << 20 });
-  world.setCells(Array.from({ length: preset.cells.length / 3 }, (_, i) => [...preset.cells.subarray(3 * i, 3 * i + 3)]));
-  const out = [keys(world.cells())];
-  while (world.generation < last) {
-    assert.equal(step(world), null);
-    out.push(keys(world.cells()));
-  }
-  return out;
-}
-
-const moved = (cellKeys, [dx, dy, dz]) => cellKeys.map((k) => {
-  const [x, y, z] = k.split(',').map(Number);
-  return `${x + dx},${y + dy},${z + dz}`;
-}).sort();
-
-/** The least s ≤ 32 at which generation g's cells come back moved by some d ≠ 0, and d; or null. */
-function shipAt(all, g) {
-  const first = all[g];
-  const lowest = (cellKeys) => [0, 1, 2].map((a) => Math.min(...cellKeys.map((k) => Number(k.split(',')[a]))));
-  for (let s = 1; s <= 32; s++) {
-    const later = all[g + s];
-    if (later.length !== first.length) continue;
-    const d = lowest(later).map((c, a) => c - lowest(first)[a]);
-    if (d.some(Boolean) && moved(first, d).join() === later.join()) return { period: s, shift: d };
-  }
-  return null;
-}
-
 test('the ships are nine presets under Ships, after the first two, and among the Custom shapes', () => {
+  assert.deepEqual(SHIPS.map((p) => p.id), ENTRIES.filter((e) => e.kind === 'ship').map((e) => e.id), 'the Lexicon\'s ships, in its order');
+  for (const p of SHIPS) {
+    const entry = entryById(p.id);
+    assert.equal(p.cells, entry.cells);
+    assert.deepEqual([p.name, p.description, p.rules, p.ship], [entry.name, entry.description, entry.rules, entry.ship]);
+  }
   assert.deepEqual(PRESET_GROUPS, [{ id: 'ships', label: 'Ships' }]);
   assert.deepEqual(PRESETS.slice(0, 2).map((p) => [p.id, p.group]), [['cube10', undefined], ['spreading-noise', undefined]]);
   assert.equal(SHIPS.length, 9);
@@ -117,21 +92,6 @@ test('the ships are nine presets under Ships, after the first two, and among the
   }
   assert.ok(SHAPES.filter((s) => !s.group).some((s) => s.preset === 'cube10'));
 });
-
-for (const preset of SHIPS) {
-  test(`${preset.name}: a ship from generation ${preset.ship.from}, with its period and shift`, () => {
-    const { from, period, shift } = preset.ship;
-    const all = generations(preset, from + 32);
-    assert.deepEqual(shipAt(all, from), { period, shift });
-    if (from > 0) assert.equal(shipAt(all, from - 1), null, `already a ship at generation ${from - 1}`);
-    // Its speed in the name is the shift's largest step over the period, in c
-    const most = Math.max(...shift.map(Math.abs));
-    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-    const [n, q] = [most / gcd(most, period), period / gcd(most, period)];
-    assert.ok(preset.name.endsWith(`${n === 1 ? '' : n}c${q === 1 ? '' : `/${q}`}`), preset.name);
-    assert.equal(preset.name.startsWith('Diagonal'), shift.filter(Boolean).length > 1);
-  });
-}
 
 test("a ship preset is locked to its rules, and Use your own rules makes it a Custom shape", () => {
   for (const preset of SHIPS) {
