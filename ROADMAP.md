@@ -3,11 +3,16 @@
 **Morpheus Tech Lab** is an open-source cellular-automata, math-engine and simulator project,
 built with the community. Its live demos are free to use in your browser at
 [lab.morpheustech.net](https://lab.morpheustech.net/). It began by re-imagining Conway's Game of
-Life in three dimensions, and it now holds several 3D cellular automata you can seed, play,
-rewind, slice and orbit. Everything runs on your own computer; nothing is sent anywhere.
+Life in three dimensions. As of 2.0 it holds Game of Life 3D, bounded and unbounded; Game of
+Life 2D on a flat board; Rule 30, on the flat view or stacked in 3D; Wireworld 3D, with a Game
+of Life computer built from its circuits; the Abelian sandpile, flat or in 3D; and a sine wave.
+You can seed, play, rewind, slice and orbit them, and Game of Life 3D (bounded), Game of Life 2D
+and Rule 30's stacked view compute on your GPU where your browser can. Everything runs on your
+own computer; nothing is sent anywhere.
 
 This roadmap is a direction, not a promise. Items may change order, change shape, or be dropped,
-and none of them has a date.
+and none of them has a date. Work aimed at a particular release is in that release's milestone,
+[below](#milestones).
 
 - **Ideas and questions** go to
   [issues](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues) and
@@ -17,13 +22,26 @@ and none of them has a date.
 - **To build something**, read [CONTRIBUTING.md](CONTRIBUTING.md) first. Every issue goes from
   idea to planning to ready, and work starts from a ready one.
 
+## Milestones
+
+From 2.1.0 on, each planned release has a
+[milestone](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestones) listing the issues it is aimed to ship. A
+milestone has a target date: a target, not a promise, and an issue can move to a later one.
+[RELEASING.md](RELEASING.md#milestones) says how they work.
+
+| Milestone | Target | What it is for |
+|---|---|---|
+| [2.1.0](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/1) | 30 June 2027 | The Atlas and its Lexicon, with follow-ups and process |
+| [Season 0 close](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/2) | 31 March 2027 | A patch that closes Season 0 on the site |
+
 ## Season 0 of the contests
 
 Three contests on the unbounded engine, open to everyone in the lab's **Contests** banner:
 **Speed**, **Methuselah** and **Classic Methuselah**. Entries close at **11:59 PM Central Time on
 31 March 2027**. Every result is checked by replaying it from its seed, and verified entries
 go into each contest's Hall of Fame. Season 0 runs on the CPU only, so every entrant runs the
-same engine.
+same engine. Its close is a release of its own, the
+[Season 0 close](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/2) milestone.
 
 | # | Next | Description |
 |---|------|-------------|
@@ -40,10 +58,10 @@ of its pieces.
 
 | # | Item | Description |
 |---|------|-------------|
-| [#186](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/186) | **The page, and the paper's math** | The Atlas button, the contents, and the paper's counting of neighbourhoods and rule classes, with proofs |
-| [#107](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/107) | **Lexicon** | The lab's book of creations inside the Atlas: patterns people found, with credit for who discovered them and when, each ready to open in the simulator (planning) |
-| [#187](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/187) | **Counting calculator** | Pick a dimension, neighbourhood and rule class, and see how many rules there are (ready) |
-| [#188](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/188) | **What lives in the space** | The paper's section on still lifes, oscillators, ships and methuselahs, citing the Lexicon (ready) |
+| [#186](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/186) | **The page, and the paper's math** | The Atlas button, the contents, and the paper's counting of neighbourhoods and rule classes, with proofs (shipped in 1.9.0) |
+| [#187](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/187) | **Counting calculator** | Pick a dimension, neighbourhood and rule class, and see how many rules there are (completed, for 2.1.0) |
+| [#107](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/107) | **Lexicon** | The lab's book of creations inside the Atlas: patterns people found, with credit for who discovered them and when, each ready to open in the simulator. Its pieces: [#108](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/108), the Lexicon with the lab's ships, and [#109](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/109), submitting a discovery (both in planning, for 2.1.0) |
+| [#188](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/188) | **What lives in the space** | The paper's section on still lifes, oscillators, ships and methuselahs, citing the Lexicon (ready, for 2.1.0, after #108) |
 
 ## The engine
 
@@ -67,10 +85,16 @@ Ideas for after it are talked through in [Discussion #45](https://github.com/Mor
 
 | # | Demo | Description |
 |---|------|-------------|
-| 1 | **Upload Starting Seed** | Start from your own seed: a CSV matrix, voxels, or a converted 3D file |
+Shipped since the lab began, each a mode of its own: Game of Life 3D (unbounded), Game of Life
+2D, Rule 30 on the flat view, Wireworld 3D with its Game of Life computer, and the Abelian
+sandpile in 3D. Next:
+
+| # | Demo | Description |
+|---|------|-------------|
+| 1 | **Upload Starting Seed** | Start from your own seed in more formats: a CSV matrix, voxels, or a converted 3D file. Today Game of Life 3D takes the lab's own seed files, and Game of Life 2D takes RLE |
 | 2 | **More automata** | New rule families, each a demo of its own |
 
-New demos are written from scratch for the lab and run in the browser on the CPU.
+New demos are written from scratch for the lab and run in the browser, on the CPU first.
 
 ## The brand restyle
 
