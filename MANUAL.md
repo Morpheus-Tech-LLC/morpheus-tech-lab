@@ -118,7 +118,8 @@ while it was open, plays on.
 working paper on Game of Life 3D: its rules, what lives in them, and what is still unknown. It
 begins with the map: the von Neumann and Moore neighbourhoods at range 1 and 2, and how many rules
 each class holds (every rule, the isotropic, the outer-totalistic and the totalistic ones), each
-count proved. Then it shows how constraints narrow the space, and why the lab exists to explore
+count proved, with a calculator to count them yourself: choose the plane or space, a
+neighbourhood, its range and a class, and it gives the number of neighbours and of rules. Then it shows how constraints narrow the space, and why the lab exists to explore
 it. It opens on its contents;
 Back, Next, the arrow keys and the contents move through its sections, and **Sources** lists every
 work it cites. Step 6 of the guide links to its counting. It is revised as the lab learns more,
