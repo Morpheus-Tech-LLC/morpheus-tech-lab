@@ -1,0 +1,69 @@
+name: Lexicon discovery
+description: Submit a creation you found in Game of Life 3D to the Lexicon, with credit to you.
+title: "[Lexicon] "
+labels: ["lexicon"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for submitting a discovery. The
+        [Lexicon](https://lab.morpheustech.net) records what has been found in the lab's rules,
+        and who found it first: the first issue opened here with a creation, by its timestamp.
+        CONTRIBUTING.md says how
+        [first and same are judged](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/blob/main/CONTRIBUTING.md#submitting-to-the-lexicon).
+
+        The easiest way here is **Submit to the Lexicon…** in the lab: in Game of Life 3D
+        (unbounded), in the Simulation box's Save simulation, or in the Atlas's Lexicon. It checks
+        the Lexicon first and fills in the rules and the seed. This issue is public: write
+        nothing here you want to keep private.
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit
+      description: The name the Lexicon shows as the finder, if this is featured. Your GitHub name, a name or a handle.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Ship
+        - Still life
+        - Oscillator
+        - Long-lived
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: rules
+    attributes:
+      label: Rules
+      description: As the lab writes them, for example B4/S6.
+      placeholder: B4/S6
+    validations:
+      required: true
+  - type: textarea
+    id: seed
+    attributes:
+      label: Seed
+      description: The simulation file's text, from Save simulation in the Simulation box.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What it does
+      description: What you saw, for example "a ship from generation 24, moving 1 cell along +x each generation", or "settles at generation 2,098".
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: I found this creation myself.
+          required: true
+        - label: If it is featured, its seed and a description may be published in the lab under the lab's Apache-2.0 licence, credited to the name above.
+          required: true

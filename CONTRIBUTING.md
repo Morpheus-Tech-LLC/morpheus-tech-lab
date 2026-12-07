@@ -27,7 +27,9 @@ Every issue goes through the same stages:
 
 While an issue is open, exactly one label says its stage. Closing it removes that label: from
 then on, GitHub's close reason says how it ended, so a closed issue has no stage label. Its type
-says what kind it is: a **Feature**, a **Bug**, or a **Task** (one piece of a plan).
+says what kind it is: a **Feature**, a **Bug**, or a **Task** (one piece of a plan). A Lexicon
+submission, labelled `lexicon`, isn't work to plan and has no stage: it is handled as
+[Submitting to the Lexicon](#submitting-to-the-lexicon) says.
 
 | Stage | How an issue gets there | What it means |
 |---|---|---|
@@ -405,6 +407,38 @@ Submit by email. They come from strangers, so handle them like this:
   address.
 - **Remove an entry on request**, with its result file and picture, by pull request. That takes it
   off the site and out of the current files; it stays in the repo's history.
+
+## Submitting to the Lexicon
+
+The Atlas's Lexicon records the creations found in the lab's rules, and who found each first.
+Anyone can submit one through the **Lexicon discovery** issue form. The easiest way is from the
+lab: **Submit to the Lexicon…** in Game of Life 3D (unbounded)'s Save simulation, or **Submit a
+simulation file…** in the Atlas's Lexicon. Either checks the Lexicon first, then opens the form
+with the rules and the seed filled in. The issue is public, and the lab keeps no email address
+for the Lexicon.
+
+For maintainers, a submission is handled like this:
+
+- **Same** means the same rules, and the same cells after a translation and one of the cube's 48
+  rotations and mirrorings. For a ship or an oscillator, any generation of its cycle counts. This
+  is how the lab's check judges it (`src/lexicon/match.js`). Run the seed under its rules to see
+  that it does what the issue says.
+- **First** means the earliest issue opened through the form with that creation, by the issue's
+  timestamp. A creation already in the Lexicon keeps its finder. When two issues hold the same
+  creation, the later one is closed as a duplicate of the earlier.
+- **The maintainers choose what to feature.** A creation needn't be featured to be credited if it
+  is later: its issue keeps the date.
+- **Add a featured creation by pull request**, as an entry in `src/lexicon/entries.js`. Give it an
+  id, a name, its kind, a one-line description, its rules and cells from the issue's seed,
+  `discoveredBy` (the issue's name to credit, as written), `discovered` (the date the issue was
+  opened, in UTC, YYYY-MM-DD) and `issue` (its number), and for a ship its `ship`: the generation
+  it is first a ship, its period and its shift. `npm test` checks the entry is well formed and that
+  a ship is the ship it says. The pull request resolves the submission's issue.
+- **Close a submission** as completed when its entry is merged, or as not planned, with a reason,
+  when it isn't featured or doesn't do what it says. Decline a name to credit that isn't the
+  submitter's to use or breaks the [code of conduct](CODE_OF_CONDUCT.md), and ask for another.
+- **Remove an entry or a name on request**, by pull request. That takes it off the site and out of
+  the current files; it stays in the repo's history and in the issue.
 
 ## Releases
 

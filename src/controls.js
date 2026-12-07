@@ -2,7 +2,7 @@ import { state } from "./state.js";
 import { initSimulation, updatePoints, memoryNote } from "./simulationModel.js";
 import * as THREE from 'three';
 import { initComputeControl, updateComputeControl, onFlatComputeChange } from "./gpu/computeControl.js";
-import { isExplore, stopExplore, togglePlay, stepOnce, restart, exploreViewChanged, toggleSave, confirmSave, closeSave } from "./explore/explore.js";
+import { isExplore, stopExplore, togglePlay, stepOnce, restart, exploreViewChanged, toggleSave, confirmSave, closeSave, submitToLexicon } from "./explore/explore.js";
 import { initHud, startFromSetup, openSeedEditor } from "./explore/hud.js";
 import { initSettingsHud, openModePopover, openStackedRule30, MODES } from "./hudSettings.js";
 import { contestArena, entrySetup, changeSeed, presetSeed } from "./explore/setup.js";
@@ -401,6 +401,8 @@ export function initControls() {
   if (saveSimulationButton) saveSimulationButton.onclick = () => toggleSave("simulation");
   const saveConfirm = document.getElementById("explore-save-confirm");
   if (saveConfirm) saveConfirm.onclick = confirmSave;
+  const saveLexicon = document.getElementById("explore-save-lexicon");
+  if (saveLexicon) saveLexicon.onclick = submitToLexicon;
   const saveCancel = document.getElementById("explore-save-cancel");
   if (saveCancel) saveCancel.onclick = closeSave;
   // Explore only: the gears in the HUD boxes' titles and their popovers, whose Apply restarts the run

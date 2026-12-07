@@ -33,6 +33,7 @@ test('every entry is well formed: an id, a name, a kind, rules, cells, a line, a
     assert.ok(!Number.isNaN(Date.parse(e.discovered)));
     assert.equal(e.kind === 'ship', Boolean(e.ship), `${e.id}: a ship, and only a ship, has its motion`);
     assert.equal(entryById(e.id), e);
+    if ('issue' in e) assert.ok(Number.isInteger(e.issue) && e.issue > 0, `${e.id}: its submission's issue number`);
   }
   assert.equal(entryById('no-such-entry'), undefined);
 });

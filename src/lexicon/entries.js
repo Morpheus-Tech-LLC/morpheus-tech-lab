@@ -36,6 +36,8 @@ export const THE_LAB = 'Morpheus Tech Lab';
  * @property {Int32Array} cells - the seed, x, y, z triples, in the seed box. Shared: copy before changing.
  * @property {string} discoveredBy - the name the finder chose to show
  * @property {string} discovered - the date the first submission was received, YYYY-MM-DD
+ * @property {number} [issue] - the submission's issue number, for an entry submitted through the
+ *   Lexicon discovery form (#109); the entry's page links to it
  * @property {{from: number, period: number, shift: number[]}} [ship] - a ship: the generation its
  *   whole pattern is first a ship, its period and its shift over one period
  */
@@ -137,3 +139,13 @@ export const ENTRIES = Object.freeze([...SHIPS]);
 export function entryById(id) {
   return ENTRIES.find((entry) => entry.id === id);
 }
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** 2026-11-19 as "19 November 2026", the same in every browser. */
+export function dateText(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** "Discovered by …, date", as a card, an entry and a match say it. */
+export const creditText = (entry) => `Discovered by ${entry.discoveredBy}, ${dateText(entry.discovered)}`;

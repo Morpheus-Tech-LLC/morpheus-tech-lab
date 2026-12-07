@@ -60,7 +60,7 @@ of its pieces.
 |---|------|-------------|
 | [#186](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/186) | **The page, and the paper's math** | The Atlas button, the contents, and the paper's counting of neighbourhoods and rule classes, with proofs (shipped in 1.9.0) |
 | [#187](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/187) | **Counting calculator** | Pick a dimension, neighbourhood and rule class, and see how many rules there are (completed, for 2.1.0) |
-| [#107](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/107) | **Lexicon** | The lab's book of creations inside the Atlas: patterns people found, with credit for who discovered them and when, each ready to open in the simulator. Its pieces: [#108](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/108), the Lexicon with the lab's ships (completed, for 2.1.0), and [#109](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/109), submitting a discovery (in planning, for 2.1.0) |
+| [#107](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/107) | **Lexicon** | The lab's book of creations inside the Atlas: patterns people found, with credit for who discovered them and when, each ready to open in the simulator. Its pieces: [#108](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/108), the Lexicon with the lab's ships (completed, for 2.1.0), and [#109](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/109), submitting a discovery (completed, for 2.1.0) |
 | [#188](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/188) | **What lives in the space** | The paper's section on still lifes, oscillators, ships and methuselahs, citing the Lexicon (completed, for 2.1.0) |
 
 ## The engine
