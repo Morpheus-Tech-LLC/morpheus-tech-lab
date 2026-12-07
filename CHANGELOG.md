@@ -7,6 +7,43 @@ versions follow [Semantic Versioning](https://semver.org/); they are the annotat
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-07
+
+### Added
+- The Atlas's Lexicon: the creations found in the lab's rules, who found each one and when,
+  opening with the lab's nine ships. Each entry has a 3D view of its own, where the ship leaves
+  its arena, flies in open space or slides along a wall, and Open in Explore starts it in Game of
+  Life 3D (unbounded) (#108).
+- Submitting a discovery to the Lexicon: Submit to the Lexicon… in Save simulation, and Submit a
+  simulation file… in the Atlas's Lexicon, check the Lexicon first, recognising a creation turned,
+  mirrored, moved or at another phase, then open the new Lexicon discovery issue form on GitHub
+  with the rules and seed filled in. CONTRIBUTING.md says how first and same are judged (#109).
+- The Atlas's section 3, Counting rules, has a counting calculator: choose the plane or space, the
+  von Neumann or Moore neighbourhood, its range and a class of rules, and it gives the number of
+  neighbours and the count of rules, written out in full while short enough to read, and by its
+  size and number of digits after (#187).
+- The Atlas's section 5, What lives in the space: still lifes, oscillators, ships and methuselahs,
+  what is known in the plane and in space, and the lab's nine ships, each cited from the
+  Lexicon. A citation opens its entry, and the entry links back. The paper is now Revision 2 (#188).
+
+### Changed
+- A pull request no longer edits `CHANGELOG.md`: it adds its changelog lines as a file in
+  `changelog.d/`, and `npm run changelog` moves them into the changelog at release, so two pull
+  requests' changelog lines never conflict. CI's `build` check fails on a malformed fragment.
+  CONTRIBUTING.md also says who settles a pull request's mechanical conflicts, and how (#97).
+- The roadmap describes the lab as of 2.0: Game of Life 2D, Rule 30 on the flat view, Wireworld 3D
+  and the Abelian sandpile in 3D. It gives each Atlas piece's stage, and links the 2.1.0 and
+  Season 0 close milestones, whose dates are targets, not promises (#254).
+- RELEASING.md says how the lab uses milestones: one per planned release, named by its version
+  or its occasion, with a target date that is a target, not a promise; which issues join, and
+  what happens to them at release. A release that adds Hall of Fame entries is a patch.
+  CONTRIBUTING.md says what an issue's milestone means (#255).
+
+### Removed
+- Rule 30 (1D)'s precomputed run, which nothing has reached since Rule 30 moved to the flat
+  view: its CPU step, its GPU path, its memory estimate and its mode flag. Nothing a visitor sees
+  changes; Rule 30's stacked 3D view computes exactly the cells it did (#226).
+
 ## [2.0.2] — 2026-12-03
 
 ### Changed
