@@ -143,7 +143,10 @@ export function readFragments(dir) {
   const strays = [];
   for (const name of readdirSync(dir).sort()) {
     if (IGNORED.has(name)) continue;
-    if (parseName(name)) fragments.push({ name, text: readFileSync(path.join(dir, name), 'utf8') });
+    if (parseName(name)) {
+      const text = readFileSync(path.join(dir, name), 'utf8').replace(/\r\n/g, '\n');
+      fragments.push({ name, text });
+    }
     else strays.push(name);
   }
   return { fragments, strays };
