@@ -1,6 +1,6 @@
 # Releasing Morpheus Tech Lab
 
-How this repo branches, versions and releases. Contributors need only the first three sections;
+How this repo branches, versions and releases. Contributors need only the first four sections;
 the release steps are for maintainers. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Branches
@@ -23,11 +23,29 @@ Versions follow [Semantic Versioning](https://semver.org/), `X.Y.Z`:
   maintainer may also give a milestone release a major version with no break, as for 2.0.0;
   its changelog section then says that nothing in it breaks.
 - **MINOR** adds a feature or a demo.
-- **PATCH** is fixes, docs and internal changes.
+- **PATCH** is fixes, docs and internal changes. A Hall of Fame entry is content, so a release
+  that adds entries is a patch, as is one that closes a contest season.
 
 The version **is** the annotated tag `vX.Y.Z` on the release merge commit on `main`. Three places
 only mirror it, and are updated to match at release: `version` in `package.json`, the root
 package's `version` in `package-lock.json`, and the **Release** line in `README.md`.
+
+## Milestones
+
+From 2.1.0 on, each planned release has a GitHub
+[milestone](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestones), which shows what
+it is aimed to ship. A milestone's date is a target, not a promise.
+
+- **One milestone per planned release.** It is named by its version (`2.1.0`), or, for a patch
+  planned ahead, by its occasion (`Season 0 close`). It has a target date and a one-line
+  description of what the release is for.
+- **Which issues join.** An issue in planning, ready or in progress, never an idea; a maintainer
+  adds it. A plan's pieces join, each of them, and not the plan itself.
+- **Moving out.** An issue can leave a milestone, for the next one or for none, with a comment
+  saying why.
+- **At release.** The release pull request's `Shipped:` lines are the milestone's closed issues.
+  Once the release is out, the issues still open move to the next milestone, or out of any, each
+  with a comment, and the milestone is closed.
 
 ## Changelog
 
@@ -79,7 +97,8 @@ below, `origin` is the lab.
    `Release prep X.Y.Z` and merge it once its checks pass. An agent may draft this commit's changes.
 3. **Open a pull request from `development` to `main`** titled `Release X.Y.Z`. Its description
    lists the issues it ships, one per line (`Shipped: #N`): each closed as completed when its
-   pull request merged into `development`. It needs an approving review from a maintainer other
+   pull request merged into `development`, which for a planned release are its milestone's
+   closed issues. It needs an approving review from a maintainer other
    than its author, and the DCO and build checks to pass; then merge it **with a merge commit**, never a squash or rebase: `Release X.Y.Z (#N)`, with its
    `Shipped:` lines ([Merge commits](#merge-commits)).
 4. **Tag the merge commit.** Only the accounts the `v*` tag ruleset allows can create a release
@@ -97,6 +116,8 @@ below, `origin` is the lab.
    pushes: open one from `main` into `development` titled `Merge main into development after
    X.Y.Z`, and merge it with a merge commit once its checks pass.
 7. Optionally, **publish a GitHub Release** from the tag, with that version's changelog section.
+8. **Close the milestone**, if the release had one, once its open issues have moved on
+   ([Milestones](#milestones)).
 
 ## Hotfix
 
