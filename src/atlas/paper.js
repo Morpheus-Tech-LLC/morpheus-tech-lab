@@ -10,6 +10,8 @@ import { SOURCES as GUIDE_SOURCES, citation } from '../guide/steps.js';
 import {
   NEIGHBOURHOODS, ruleCounts, neighbourCount, digitsOfPowerOfTwo, scientific, grouped, dual, rulesUpToDuality,
 } from './counts.js';
+import { ENTRIES } from '../lexicon/entries.js';
+import { rulesText } from '../contests/format.js';
 
 export { citation };
 
@@ -22,7 +24,7 @@ export const SOURCES = GUIDE_SOURCES;
 
 export const TITLE = 'An atlas of Life in 3D';
 export const SUBTITLE = 'A working paper on Game of Life 3D: its rules, what lives in them, and what is still unknown';
-export const REVISION = { number: 1, date: 'November 2026' };
+export const REVISION = { number: 2, date: 'December 2026' };
 export const SITE = 'https://lab.morpheustech.net';
 export const REPO = 'https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab';
 
@@ -99,6 +101,23 @@ export const NUMBERS = {
  * @property {Block[]} blocks
  * @property {string} [comingSoon] - not written yet: what it waits for, shown in the index
  */
+
+// Section 5's ships, from the Lexicon's entries (#188), so the paper and the Lexicon can't drift apart
+const SHIPS = ENTRIES.filter((e) => e.kind === 'ship');
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+/** A ship's speed in c: its largest step over its period, reduced, as Life writes it. */
+export function shipSpeed({ period, shift }) {
+  const most = Math.max(...shift.map(Math.abs));
+  const [n, q] = [most / gcd(most, period), period / gcd(most, period)];
+  return `${n === 1 ? '' : n}*c*${q === 1 ? '' : `/${q}`}`;
+}
+const AT_C = SHIPS.filter((e) => shipSpeed(e.ship) === '*c*');
+const DIAGONAL = SHIPS.filter((e) => e.ship.shift.filter(Boolean).length > 1);
+const NO_SURVIVAL = SHIPS.filter((e) => e.rules.survival.length === 0);
+const lex = (e) => `[lex:${e.id}]`;
+const andList = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const inWords = (n) => NUMBER_WORDS[n] ?? String(n);
 
 const p = (text) => ({ type: 'p', text });
 const math = (text) => ({ type: 'math', text });
@@ -239,8 +258,29 @@ export const SECTIONS = [
     part: 2,
     title: 'What lives in the space',
     summary: 'Still lifes, oscillators, ships and methuselahs, citing the Lexicon.',
-    comingSoon: 'Coming soon',
-    blocks: [],
+    blocks: [
+      h('Kinds of creation'),
+      p('Conway’s Life has names for what lives in a rule. A *still life* never changes, like the block. An *oscillator* returns to its own shape after a number of generations, its period: the blinker every two. A *ship* returns to its own shape moved: the glider moves one cell diagonally every four generations [cite:gardner1970]. (Life’s literature says *spaceship*; the lab says ship.) A *methuselah* is a small seed that runs a long time before it settles: the five-cell R-pentomino takes 1,103 generations [cite:rPentomino], and the seven-cell Acorn takes 5,206 [cite:acorn].'),
+      p('The same words fit space. Only the neighbourhood changes ([§neighbourhoods]): what lives in a rule of 26 neighbours has to be found again.'),
+      h('What is known in the plane'),
+      p('In the plane, more than fifty years of search have mapped Conway’s rule in depth. Life has guns, patterns that fire gliders for ever, the first found in 1970 [cite:gosperGun]. With streams of gliders it can compute anything a computer can [cite:winningWays1982, rendell2002]. It has ships that build copies of themselves, like Gemini, and ships that move like a chess knight, like Sir Robin [cite:gemini, sirRobin]. And it has oscillators of every period, which was proved only in 2023 [cite:brown2023].'),
+      p(`All of that is one rule, among the plane’s ${exact(MOORE_2D.outerTotalistic)} outer-totalistic rules ([§counting]).`),
+      h('What is known in space'),
+      p('In space, far less is known. In 1987 Carter Bays defined Life in a strict sense and presented three candidates for a Life in three dimensions. One of them can hold an infinite number of parallel two-dimensional universes, in each of which Conway’s objects can evolve. He described oscillators, and collisions between gliders and other objects [cite:bays1987].'),
+      p(`Space has ${pow(MOORE_3D.outerTotalistic)} outer-totalistic rules, and [§constraints] showed they can only be sampled. What lives in nearly all of them is unknown.`),
+      h('What the lab has found'),
+      p(`The lab records what is found in its Lexicon, with who found it and when. It opens with ${inWords(SHIPS.length)} ships, found on 19 November 2026 by a random search for small seeds, a few cells in a 3 × 3 × 3 box, that become ships.`),
+      {
+        type: 'table',
+        caption: 'The Lexicon’s ships',
+        head: ['Ship', 'Rules', 'Period', 'Shift', 'Speed'],
+        rows: SHIPS.map((e) => [lex(e), rulesText(e.rules), String(e.ship.period), `(${e.ship.shift.join(', ').replaceAll('-', '−')})`, shipSpeed(e.ship)]),
+      },
+      p(`A cell sees only the cells next to it, so nothing can move faster than one cell a generation: the speed of light of a cellular automaton, *c* [cite:speedOfLight]. ${inWords(AT_C.length).replace(/^./, (c) => c.toUpperCase())} of the ${inWords(SHIPS.length)} ships move at *c*. ${andList(NO_SURVIVAL.map(lex))} share a rule, ${rulesText(NO_SURVIVAL[0].rules)}, in which no cell survives a generation: every cell of them is new each generation, yet each period the ship comes back to its shape, moved.`),
+      p(`${andList(DIAGONAL.map(lex))} move diagonally, along two axes at once. Some ships, like [lex:ship-p2-c], wobble across their path as they fly. Put a wall along their flight where the wobble crosses it, and they can’t leave through it, because Classic Methuselah’s rule deletes only a ship that moves out through the wall it reaches. Each ship’s page in the Lexicon shows both: Leave the arena and Slide along a wall.`),
+      h('Still lifes, oscillators and methuselahs'),
+      p('The Lexicon has no still lifes or oscillators yet. The Contests look for methuselahs in space, seeds that run as long as they can before they settle, and rank them in each contest’s Hall of Fame. What is found there, or anywhere in the lab, is meant to join the Lexicon, credited to whoever found it first. This section grows with it.'),
+    ],
   },
   {
     id: 'why',
@@ -270,6 +310,16 @@ export function sourcesInOrder(sections = SECTIONS) {
 /** Every [cite:key] in the given sections, in order, repeats included. */
 export function citedKeys(sections = SECTIONS) {
   return blockTexts(sections).flatMap(({ text }) => [...text.matchAll(/\[cite:([^\]]+)\]/g)].flatMap((m) => m[1].split(',').map((k) => k.trim())));
+}
+
+/** Every [lex:id] in the given sections: the Lexicon entries they cite (#188). */
+export function citedEntries(sections = SECTIONS) {
+  return [...new Set(blockTexts(sections).flatMap(({ text }) => [...text.matchAll(/\[lex:([^\]|]+)/g)].map((m) => m[1])))];
+}
+
+/** The sections that cite a Lexicon entry, in order: each entry's page links back to them. */
+export function sectionsCiting(id) {
+  return SECTIONS.filter((s) => citedEntries([s]).includes(id));
 }
 
 /** Every [§id] in the given sections. */

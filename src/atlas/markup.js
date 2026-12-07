@@ -9,12 +9,15 @@
 //   [cite:a,b]      a citation of one or more sources: their short names, linked
 //   [§id]           a link to a section of the paper, read as "section N"
 //   [§id|words]     the same, with its own words
+//   [lex:id]        a citation of a Lexicon entry (#188), read as its name, opening its page
+//   [lex:id|words]  the same, with its own words
 
 /**
  * @typedef {string
  *   | { type: 'sup' | 'sub' | 'em', children: Node[] }
  *   | { type: 'cite', keys: string[] }
- *   | { type: 'section', id: string, text?: string }} Node
+ *   | { type: 'section', id: string, text?: string }
+ *   | { type: 'lexicon', id: string, text?: string }} Node
  */
 
 /**
@@ -47,7 +50,7 @@ export function parseInline(text) {
         flush();
         i++;
         out.push({ type: 'em', children: group('*') });
-      } else if (c === '[' && (text.startsWith('[cite:', i) || text.startsWith('[§', i))) {
+      } else if (c === '[' && (text.startsWith('[cite:', i) || text.startsWith('[§', i) || text.startsWith('[lex:', i))) {
         flush();
         const end = text.indexOf(']', i);
         if (end < 0) throw new SyntaxError(`Unclosed "[" in: ${text}`);
@@ -55,6 +58,9 @@ export function parseInline(text) {
         i = end + 1;
         if (inner.startsWith('cite:')) {
           out.push({ type: 'cite', keys: inner.slice(5).split(',').map((k) => k.trim()) });
+        } else if (inner.startsWith('lex:')) {
+          const [id, words] = inner.slice(4).split('|');
+          out.push(words ? { type: 'lexicon', id, text: words } : { type: 'lexicon', id });
         } else {
           const [id, words] = inner.slice(1).split('|');
           out.push(words ? { type: 'section', id, text: words } : { type: 'section', id });
@@ -77,14 +83,17 @@ export function parseInline(text) {
  * @param {Node[]} nodes
  * @param {(id: string) => string} [sectionName]
  * @param {(key: string) => string} [citeName]
+ * @param {(id: string) => string} [entryName] - a Lexicon entry's name
  */
-export function plainText(nodes, sectionName = (id) => id, citeName = (key) => key) {
+export function plainText(nodes, sectionName = (id) => id, citeName = (key) => key, entryName = (id) => id) {
+  const inner = (children) => plainText(children, sectionName, citeName, entryName);
   return nodes.map((node) => {
     if (typeof node === 'string') return node;
-    if (node.type === 'sup') return `^(${plainText(node.children, sectionName, citeName)})`;
-    if (node.type === 'sub') return `_(${plainText(node.children, sectionName, citeName)})`;
-    if (node.type === 'em') return plainText(node.children, sectionName, citeName);
+    if (node.type === 'sup') return `^(${inner(node.children)})`;
+    if (node.type === 'sub') return `_(${inner(node.children)})`;
+    if (node.type === 'em') return inner(node.children);
     if (node.type === 'cite') return `(${node.keys.map(citeName).join('; ')})`;
+    if (node.type === 'lexicon') return node.text ?? entryName(node.id);
     return node.text ?? sectionName(node.id);
   }).join('');
 }

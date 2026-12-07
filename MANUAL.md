@@ -119,13 +119,15 @@ working paper on Game of Life 3D: its rules, what lives in them, and what is sti
 begins with the map: the von Neumann and Moore neighbourhoods at range 1 and 2, and how many rules
 each class holds (every rule, the isotropic, the outer-totalistic and the totalistic ones), each
 count proved, with a calculator to count them yourself: choose the plane or space, a
-neighbourhood, its range and a class, and it gives the number of neighbours and of rules. Then it shows how constraints narrow the space, and why the lab exists to explore
-it. It opens on its contents;
+neighbourhood, its range and a class, and it gives the number of neighbours and of rules. Then it
+shows how constraints narrow the space, what lives in it, citing the Lexicon's entries, and why the
+lab exists to explore it. It opens on its contents;
 Back, Next, the arrow keys and the contents move through its sections, and **Sources** lists every
 work it cites. Step 6 of the guide links to its counting. It is revised as the lab learns more.
 
 After part II comes the **Lexicon**: what has been found living in these rules, who found each
-creation and when. It opens with the lab's nine ships. Open one to watch it fly in a small 3D view
+creation and when. It opens with the lab's nine ships, which section 5 cites: a citation opens
+the entry, and an entry links back to the sections that cite it. Open one to watch it fly in a small 3D view
 of its own: drag to turn it, scroll to zoom. **Leave the arena**, where it opens, flies the ship to
 the wall, where Classic Methuselah's rule tests it and deletes it; **Open space** lets it fly on;
 **Slide along a wall**, for a ship that wobbles sideways, runs it along a wall its wobble crosses,

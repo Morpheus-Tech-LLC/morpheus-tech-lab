@@ -67,7 +67,7 @@
 
     const { initGuide, isGuideOpen, openGuide } = await import('/src/guide/guide.js');
     const { initAtlas, isAtlasOpen, openAtlas } = await import('/src/atlas/atlas.js');
-    const { SECTIONS, READABLE, TITLE, sourcesInOrder } = await import('/src/atlas/paper.js');
+    const { SECTIONS, READABLE, TITLE, REVISION, sourcesInOrder } = await import('/src/atlas/paper.js');
     const { STEPS } = await import('/src/guide/steps.js');
     const calls = [];
     let playing = true;
@@ -100,7 +100,7 @@
       ok($('lab-stand-in').inert && !$('top-actions').inert && !$('atlas').inert, 'The lab behind is out of reach, the top bar is not');
       ok(document.activeElement === $('atlas-next') && $('atlas-next').textContent === 'Start reading', 'Focus goes to Start reading');
       ok($('atlas-count').textContent === 'Contents' && title() === TITLE && $('atlas-heading').textContent === TITLE, `It opens on the contents, with the paper’s title, ${TITLE}`);
-      ok(page().textContent.includes('Revision 1'), 'which gives the revision');
+      ok(page().textContent.includes(`Revision ${REVISION.number}`), 'which gives the revision');
       ok($('atlas-back').disabled, 'Back is off on the contents');
       const toc = page().querySelectorAll('.atlas-toc > li[data-section]');
       ok(toc.length === TOTAL + 1, `The contents list every section, the Lexicon and the sources (${toc.length})`);
@@ -108,7 +108,7 @@
       ok(JSON.stringify(parts.slice(0, 3)) === JSON.stringify(['Part I · The map', 'Part II · What lives there', 'Part III · Why explore it']), `in three parts: ${parts.slice(0, 3).join(', ')}`);
       const inPart = (n) => [...page().querySelectorAll('.atlas-toc')[n].children].map((li) => li.dataset.section ?? 'lexicon').join();
       ok(inPart(0) === 'rule,neighbourhoods,counting,constraints' && inPart(1) === 'lives,lexicon' && inPart(2) === 'why,sources', 'the map is sections 1–4; what lives there, 5 and the Lexicon; then 6 and the sources');
-      ok(page().querySelector('[data-section="lives"]').textContent.includes('Coming soon'), 'Section 5 is coming');
+      ok(page().querySelector('[data-section="lives"] .atlas-xref')?.textContent === '5. What lives in the space' && !page().querySelector('.atlas-toc-item--soon'), 'Section 5 is written, and nothing is coming soon (#188)');
       ok(page().querySelector('.atlas-toc-item--lexicon .atlas-xref')?.textContent === 'The Lexicon' && !page().querySelector('.atlas-toc-item--lexicon').textContent.includes('Coming soon'), 'The Lexicon is open, a link in part II (#108)');
       ok(page().textContent.includes('How to cite this paper'), 'then how to cite it');
       const bb = atlas.getBoundingClientRect();
@@ -175,9 +175,12 @@
       key('ArrowRight');
       ok(title() === '4. Making the space smaller', '→ goes forward');
       key('ArrowRight');
-      ok(title() === 'The Lexicon', 'past section 5, which is coming, to the Lexicon');
+      ok(title() === '5. What lives in the space', 'then section 5');
+      key('ArrowRight');
+      ok(title() === 'The Lexicon', 'then the Lexicon');
       key('ArrowRight');
       ok(title() === '6. Why this lab', 'then section 6');
+      key('ArrowLeft');
       key('ArrowLeft');
       key('ArrowLeft');
       ok(title() === '4. Making the space smaller', '← goes back');
@@ -245,6 +248,22 @@
       // Open again, pausing the lab, as Closing expects to find it
       calls.length = 0;
       atlas.click();
+
+      section('Section 5 cites the Lexicon (#188)');
+      openAtlas('lives');
+      await sleep(50);
+      ok(title() === '5. What lives in the space', 'Section 5');
+      const lexLinks = [...page().querySelectorAll('.atlas-table .atlas-xref')];
+      ok(lexLinks.length === ENTRIES.length && lexLinks.every((l, i) => l.textContent === ENTRIES[i].name), `its table cites each ship by name (${lexLinks.length})`);
+      ok(page().querySelectorAll('.atlas-table td').length === ENTRIES.length * 4 && noSideScroll(), '   with rules, period, shift and speed, and no sideways scroll');
+      lexLinks[3].click();
+      await sleep(300);
+      ok(title() === ENTRIES[3].name && page().querySelector('canvas.lexicon-canvas'), `a citation opens its entry: ${title()}`);
+      const back = page().querySelector('.lexicon-cited .atlas-xref');
+      ok(back?.textContent === '5. What lives in the space', `   which links back: ${page().querySelector('.lexicon-cited')?.textContent}`);
+      back.click();
+      await sleep(50);
+      ok(title() === '5. What lives in the space' && !document.querySelector('canvas.lexicon-canvas'), '   to section 5, freeing the view');
 
       section('Closing');
       key('Escape');

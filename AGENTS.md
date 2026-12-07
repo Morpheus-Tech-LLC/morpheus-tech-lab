@@ -349,7 +349,8 @@ src/
   atlas/counts.js        The paper's numbers, computed: the neighbourhoods, the square's and cube's symmetries,
                          isotropic classes by Burnside's lemma, each class's count as an exponent of 2 (BigInt),
                          digits of 2^e, and the dual of a rule (no DOM; tested)
-  atlas/markup.js        The paper's inline markup (^{} _{} *…* [cite:…] [§…]) parsed into a tree (no DOM; tested)
+  atlas/markup.js        The paper's inline markup (^{} _{} *…* [cite:…] [§…] [lex:…], the last a Lexicon entry,
+                         #188) parsed into a tree (no DOM; tested)
   atlas/calculator.js    The counting calculator in section 3 (#187): a choice of grid, neighbourhood, range and
                          class gives the neighbours and the count of rules, from counts.js, written out in full
                          while short (no DOM; tested)
@@ -374,7 +375,8 @@ src/
                          and a ship's facts (no DOM; tested)
   lexicon/view.js        An entry's own 3D view: its renderer, camera, orbit controls and loop, drawn with
                          explore/view.js; dispose() frees its WebGL context
-  lexicon/lexicon.js     The Lexicon's list and entry pages, with the DOM; Open in Explore calls initAtlas's
+  lexicon/lexicon.js     The Lexicon's list and entry pages, with the DOM; an entry links back to the sections
+                         citing it (paper.js's sectionsCiting()); Open in Explore calls initAtlas's
                          openInExplore hook, which controls.js gives; sets only textContent
   lexicon/lexicon.css    The Lexicon's cards and entry page, a phone's included
   explore/               The Game of Life 3D (unbounded) mode, called Explore until #116 (the code keeps `explore`): the unbounded engine on the page (#37)

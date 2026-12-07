@@ -8,8 +8,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SECTIONS, PARTS, READABLE, SOURCES, TITLE, SUBTITLE, ABSTRACT, NUMBERS, HOW_TO_CITE, REVISION, sourcesInOrder, citedKeys,
-  sectionLinks, blockTexts, countCell,
+  sectionLinks, blockTexts, countCell, citedEntries, sectionsCiting, shipSpeed,
 } from '../../src/atlas/paper.js';
+import { ENTRIES, entryById } from '../../src/lexicon/entries.js';
 import { parseInline, plainText, nodesOfType } from '../../src/atlas/markup.js';
 import { STEPS, ALSO_IN_LAB } from '../../src/guide/steps.js';
 
@@ -31,11 +32,11 @@ test('the markup: superscripts nest, italics, citations of several sources, sect
   assert.equal(plainText(parseInline('2^{*n*+1} [cite:a]'), undefined, (k) => k.toUpperCase()), '2^(n+1) (A)');
 });
 
-test('six numbered sections, section 5 waiting for the Lexicon', () => {
+test('six numbered sections, all written', () => {
   assert.deepEqual(SECTIONS.map((s) => s.number), [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(SECTIONS.map((s) => s.id), ['rule', 'neighbourhoods', 'counting', 'constraints', 'lives', 'why']);
-  assert.deepEqual(SECTIONS.filter((s) => s.comingSoon).map((s) => s.id), ['lives']);
-  assert.deepEqual(READABLE.map((s) => s.number), [1, 2, 3, 4, 6]);
+  assert.deepEqual(SECTIONS.filter((s) => s.comingSoon).map((s) => s.id), []);
+  assert.deepEqual(READABLE.map((s) => s.number), [1, 2, 3, 4, 5, 6]);
   for (const s of SECTIONS) {
     assert.ok(s.title && s.summary, `${s.id} has a title and a summary`);
     assert.equal(s.blocks.length === 0, !!s.comingSoon, `${s.id}: written, or waiting`);
@@ -132,4 +133,33 @@ test('the guide’s step 6 and the paper agree, and step 6 links to the counting
 test('how to cite it names its revision', () => {
   assert.ok(HOW_TO_CITE.includes(`Revision ${REVISION.number}, ${REVISION.date}`));
   assert.ok(HOW_TO_CITE.endsWith('https://lab.morpheustech.net'));
+});
+
+test('section 5 cites the Lexicon: every cited entry exists, every ship is cited, and each links back', () => {
+  const cited = citedEntries();
+  assert.ok(cited.length > 0);
+  for (const id of cited) assert.ok(entryById(id), `[lex:${id}] is an entry`);
+  for (const e of ENTRIES.filter((x) => x.kind === 'ship')) assert.ok(cited.includes(e.id), `${e.id} is cited`);
+  assert.deepEqual(sectionsCiting('ship-p1').map((s) => s.id), ['lives']);
+  assert.deepEqual(sectionsCiting('no-such-entry'), []);
+  assert.deepEqual(citedEntries(SECTIONS.filter((s) => s.id !== 'lives')), [], 'only section 5 cites it, for now');
+  // A citation reads as the entry's name
+  const nodes = parseInline('[lex:ship-p1] and [lex:ship-p4|this one]');
+  assert.deepEqual(nodes, [{ type: 'lexicon', id: 'ship-p1' }, ' and ', { type: 'lexicon', id: 'ship-p4', text: 'this one' }]);
+  assert.equal(plainText(nodes, undefined, undefined, (id) => entryById(id).name), 'Ship: period 1, c and this one');
+});
+
+test('section 5’s table and facts are the Lexicon’s', () => {
+  const table = section('lives').blocks.find((b) => b.type === 'table');
+  const ships = ENTRIES.filter((e) => e.kind === 'ship');
+  assert.equal(table.rows.length, ships.length);
+  assert.deepEqual(table.rows[0], ['[lex:ship-p1]', 'B4/S6', '1', '(1, 0, 0)', '*c*']);
+  assert.deepEqual(ships.map((e) => shipSpeed(e.ship)), ['*c*', '*c*', '*c*/2', '*c*', '*c*', '*c*', '*c*/6', '*c*/4', '*c*/6']);
+  // Each entry's name ends with its speed, as the table gives it
+  for (const e of ships) assert.ok(e.name.endsWith(shipSpeed(e.ship).replaceAll('*', '')), e.name);
+  const text = plainText(parseInline(blockTexts([section('lives')]).map((b) => b.text).join(' ')), undefined, undefined, (id) => entryById(id).name);
+  for (const printed of ['Five of the nine ships move at c', 'Ship: period 4, c and Ship: period 6, c share a rule, B4/S–',
+    'Diagonal ship: period 4, c/4 and Diagonal ship: period 6, c/6 move diagonally', '1,103 generations', '5,206', '2^(18) = 262,144']) {
+    assert.ok(text.includes(printed), printed);
+  }
 });

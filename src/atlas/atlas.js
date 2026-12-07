@@ -10,7 +10,7 @@
 
 import {
   SECTIONS, PARTS, READABLE, SOURCES, TITLE, SUBTITLE, REVISION, ABSTRACT, HOW_TO_CITE, SITE, REPO,
-  sourcesInOrder, citation,
+  sourcesInOrder, citation, sectionsCiting,
 } from './paper.js';
 import { parseInline } from './markup.js';
 import { DIMENSIONS, KINDS, RANGES, CLASSES, DEFAULT_CHOICE, calculate } from './calculator.js';
@@ -198,6 +198,7 @@ function go(to) {
   else if (page === LEXICON) children = listPage((id) => go(ENTRY_PREFIX + id));
   else if (entry) {
     const built = entryPage(entry, {
+      citedIn: sectionsCiting(entry.id).map((s) => pageLink(s.id, `${s.number}. ${s.title}`)),
       openInExplore: (id) => closeAtlas(() => hooks.openInExplore?.(id)),
       reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     });
@@ -261,6 +262,10 @@ function inline(text) {
       });
       span.append(')');
       return span;
+    }
+    if (node.type === 'lexicon') {
+      const entry = entryById(node.id);
+      return pageLink(ENTRY_PREFIX + node.id, node.text ?? entry.name, `${node.text ?? entry.name}, in the Lexicon`);
     }
     return pageLink(node.id, node.text ?? sectionName(node.id));
   });
