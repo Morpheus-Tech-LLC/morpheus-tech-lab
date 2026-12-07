@@ -27,11 +27,13 @@ and none of them has a date. Work aimed at a particular release is in that relea
 From 2.1.0 on, each planned release has a
 [milestone](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestones) listing the issues it is aimed to ship. A
 milestone has a target date: a target, not a promise, and an issue can move to a later one.
-[RELEASING.md](RELEASING.md#milestones) says how they work.
+[RELEASING.md](RELEASING.md#milestones) says how they work. The first,
+[2.1.0](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/1), shipped in full: the
+Atlas's Lexicon and its last sections, with follow-ups and process.
 
 | Milestone | Target | What it is for |
 |---|---|---|
-| [2.1.0](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/1) | 30 June 2027 | The Atlas and its Lexicon, with follow-ups and process |
+| [2.2.0](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/3) | 30 June 2027 | Rule 30's stacked view drawn from the flat run ([#227](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/227)), with a new way to draw a block of cells, and the ideas accepted for it |
 | [Season 0 close](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/milestone/2) | 31 March 2027 | A patch that closes Season 0 on the site |
 
 ## Season 0 of the contests
@@ -52,16 +54,17 @@ same engine. Its close is a release of its own, the
 *An atlas of Life in 3D* is the lab's working paper on Game of Life 3D: its rules and how many
 there are, what has been found living in them, what is still unknown, and why the lab exists to
 explore them. It
-records what is found in the **Lexicon**, which the paper cites. The plan is
-[#185](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/185); each item below is one
-of its pieces.
+records what is found in the **Lexicon**, which the paper cites. The plan was
+[#185](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/185), complete in 2.1.0; each
+item below was one of its pieces. The paper is revised as the lab and its community find more, and
+the Lexicon grows with every discovery featured.
 
 | # | Item | Description |
 |---|------|-------------|
 | [#186](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/186) | **The page, and the paper's math** | The Atlas button, the contents, and the paper's counting of neighbourhoods and rule classes, with proofs (shipped in 1.9.0) |
-| [#187](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/187) | **Counting calculator** | Pick a dimension, neighbourhood and rule class, and see how many rules there are (completed, for 2.1.0) |
-| [#107](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/107) | **Lexicon** | The lab's book of creations inside the Atlas: patterns people found, with credit for who discovered them and when, each ready to open in the simulator. Its pieces: [#108](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/108), the Lexicon with the lab's ships (completed, for 2.1.0), and [#109](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/109), submitting a discovery (completed, for 2.1.0) |
-| [#188](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/188) | **What lives in the space** | The paper's section on still lifes, oscillators, ships and methuselahs, citing the Lexicon (completed, for 2.1.0) |
+| [#187](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/187) | **Counting calculator** | Pick a dimension, neighbourhood and rule class, and see how many rules there are (shipped in 2.1.0) |
+| [#107](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/107) | **Lexicon** | The lab's book of creations inside the Atlas: patterns people found, with credit for who discovered them and when, each ready to open in the simulator. Its pieces: [#108](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/108), the Lexicon with the lab's ships (shipped in 2.1.0), and [#109](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/109), submitting a discovery (shipped in 2.1.0) |
+| [#188](https://github.com/Morpheus-Tech-LLC/morpheus-tech-lab/issues/188) | **What lives in the space** | The paper's section on still lifes, oscillators, ships and methuselahs, citing the Lexicon (shipped in 2.1.0) |
 
 ## The engine
 
@@ -83,8 +86,6 @@ Ideas for after it are talked through in [Discussion #45](https://github.com/Mor
 
 ## New demos
 
-| # | Demo | Description |
-|---|------|-------------|
 Shipped since the lab began, each a mode of its own: Game of Life 3D (unbounded), Game of Life
 2D, Rule 30 on the flat view, Wireworld 3D with its Game of Life computer, and the Abelian
 sandpile in 3D. Next:
