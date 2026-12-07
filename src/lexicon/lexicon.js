@@ -82,10 +82,11 @@ function facts(entry, form) {
  * An entry's page: its name, kind and credit, its 3D view with its modes and play controls, its
  * facts, and Open in Explore.
  * @param {import('./entries.js').Entry} entry
- * @param {{ openInExplore: (id: string) => void, reducedMotion?: boolean }} hooks
+ * @param {{ openInExplore: (id: string) => void, reducedMotion?: boolean, citedIn?: HTMLElement[] }} hooks -
+ *   citedIn: links to the paper's sections that cite the entry (#188), which the Atlas makes
  * @returns {{ elements: HTMLElement[], dispose: () => void }}
  */
-export function entryPage(entry, { openInExplore, reducedMotion = false }) {
+export function entryPage(entry, { openInExplore, reducedMotion = false, citedIn = [] }) {
   const out = [make('h3', 'atlas-title', entry.name)];
   const credit = make('p', 'lexicon-credit lexicon-credit--entry', `${KINDS[entry.kind]} · ${creditText(entry)}`);
   out.push(credit, make('p', 'lexicon-line', entry.description));
@@ -160,6 +161,11 @@ export function entryPage(entry, { openInExplore, reducedMotion = false }) {
   }
 
   out.push(facts(entry, form));
+  if (citedIn.length) {
+    const cited = make('p', 'lexicon-cited', 'Cited in the paper: ');
+    citedIn.forEach((link, i) => cited.append(...(i ? [', ', link] : [link])));
+    out.push(cited);
+  }
   const open = make('button', 'lexicon-open', 'Open in Explore');
   open.type = 'button';
   open.dataset.action = 'open-in-explore';
