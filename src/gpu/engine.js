@@ -197,9 +197,9 @@ function lifePlan(seed, rules, boundaryRules) {
 }
 
 // Rule 30 (the 2D variant): the GPU holds only the lowest layer, and each generation reads back
-// the layer below it. As in evolveRule30_2D(), a new layer goes one below the lowest live cell; it becomes the
-// lowest only if it has a live cell. If it has none, every later layer is empty too, on the CPU
-// (which steps the same layer again) and on the GPU (which steps the empty one).
+// the layer below it. As in evolveRule30_2D(), a new layer goes one below the lowest live cell;
+// it becomes the lowest only if it has a live cell. If it has none, every later layer is empty
+// too, on the CPU (which steps the same layer again) and on the GPU (which steps the empty one).
 function rule30Plan(seed) {
   const { size } = seed;
   let bottom = -1;
