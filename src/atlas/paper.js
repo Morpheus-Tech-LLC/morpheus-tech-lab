@@ -88,6 +88,7 @@ export const NUMBERS = {
 /**
  * @typedef {{ type: 'p' | 'math' | 'h' | 'note', text: string }
  *   | { type: 'proof', text: string[] }
+ *   | { type: 'calculator' }
  *   | { type: 'table', caption: string, head: string[], rows: string[][] }} Block
  * @typedef {object} Section
  * @property {string} id
@@ -159,7 +160,7 @@ export const SECTIONS = [
     number: 3,
     part: 1,
     title: 'Counting rules',
-    summary: 'General, isotropic, outer-totalistic and totalistic rules, each counted and proved.',
+    summary: 'General, isotropic, outer-totalistic and totalistic rules, each counted and proved, with a calculator.',
     blocks: [
       p('A cell and its *n* neighbours can be in 2^{*n*+1} arrangements. A class of rules restricts what *f* may do with them, and each class below can be counted exactly.'),
       h('General rules'),
@@ -203,6 +204,9 @@ export const SECTIONS = [
           ];
         }),
       },
+      h('Count them yourself'),
+      p('Choose the plane or space, a neighbourhood and its range, and a class of rules: the calculator gives the number of neighbours and the count of rules, from the same computation as the table above. A count short enough to read is written out in full.'),
+      { type: 'calculator' },
     ],
   },
   {
@@ -277,7 +281,8 @@ export function sectionLinks(sections = SECTIONS) {
 export function blockTexts(sections = SECTIONS) {
   return sections.flatMap((section) => section.blocks.flatMap((block) => {
     const texts = block.type === 'table' ? [block.caption, ...block.head, ...block.rows.flat()]
-      : block.type === 'proof' ? block.text : [block.text];
+      : block.type === 'proof' ? block.text
+        : block.type === 'calculator' ? [] : [block.text];
     return texts.map((text) => ({ section, text }));
   }));
 }

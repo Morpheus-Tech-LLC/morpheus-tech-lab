@@ -12,6 +12,7 @@ import {
   sourcesInOrder, citation,
 } from './paper.js';
 import { parseInline } from './markup.js';
+import { DIMENSIONS, KINDS, RANGES, CLASSES, DEFAULT_CHOICE, calculate } from './calculator.js';
 
 const CONTENTS = 'contents';
 const SOURCES_PAGE = 'sources';
@@ -119,7 +120,9 @@ export function closeAtlas(then) {
 
 function onKey(event) {
   if (!open || event.defaultPrevented) return;
-  const plain = !event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey;
+  // A form control (the calculator's choices) keeps its own arrow keys
+  const plain = !event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey
+    && !event.target.closest?.('select, input, textarea');
   if (event.key === 'Escape') {
     event.preventDefault();
     event.stopPropagation();
@@ -265,8 +268,50 @@ function block(b) {
       wrap.append(table);
       return wrap;
     }
+    case 'calculator': return calculator();
     default: throw new Error(`Unknown block type: ${b.type}`);
   }
+}
+
+/** The counting calculator (#187): four choices, and the count they give, kept between visits. */
+let choice = { ...DEFAULT_CHOICE };
+function calculator() {
+  const form = make('form', 'atlas-calc');
+  form.setAttribute('aria-label', 'Counting calculator');
+  form.addEventListener('submit', (event) => event.preventDefault());
+  const fields = make('div', 'atlas-calc-fields');
+  const field = (name, label, options) => {
+    const wrap = make('label', 'atlas-calc-field');
+    const select = make('select');
+    select.name = name;
+    for (const { value, label: text } of options) {
+      const option = make('option', '', text);
+      option.value = String(value);
+      option.selected = choice[name] === value;
+      select.append(option);
+    }
+    select.addEventListener('change', () => {
+      const picked = options.find((o) => String(o.value) === select.value);
+      choice = { ...choice, [name]: picked.value };
+      show();
+    });
+    wrap.append(make('span', 'atlas-calc-label', label), select);
+    return wrap;
+  };
+  fields.append(
+    field('d', 'Grid', DIMENSIONS),
+    field('kind', 'Neighbourhood', KINDS),
+    field('r', 'Range', RANGES),
+    field('cls', 'Class', CLASSES),
+  );
+  const output = make('output', 'atlas-calc-result');
+  output.setAttribute('aria-live', 'polite');
+  const show = () => {
+    output.replaceChildren(...calculate(choice).lines.map((line) => paragraph(line, 'atlas-calc-line')));
+  };
+  show();
+  form.append(fields, output);
+  return form;
 }
 
 function contentsPage() {

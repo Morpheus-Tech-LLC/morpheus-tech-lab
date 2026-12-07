@@ -75,7 +75,8 @@ test/                    `npm test` (Node's built-in node:test, no dependency): 
                          against published facts (automata.test.js), and its steps, its sources, its 3D camera
                          and that every animation draws (steps.test.js); atlas/ checks the Atlas's counts by brute
                          force, against Packard and Wolfram's table and an independent computation (counts.test.js),
-                         and its paper's markup, citations, links and printed numbers (paper.test.js);
+                         its paper's markup, citations, links and printed numbers (paper.test.js), and its
+                         counting calculator, every choice against the paper's table (calculator.test.js);
                          flat/ checks the flat board's bit layout, and copying, cropping and pasting boards
                          (board.test.js), the flat view's camera:
                          fit, zoom about the pointer, pan and limits (camera.test.js), Game of Life 2D's engine
@@ -346,12 +347,15 @@ src/
                          isotropic classes by Burnside's lemma, each class's count as an exponent of 2 (BigInt),
                          digits of 2^e, and the dual of a rule (no DOM; tested)
   atlas/markup.js        The paper's inline markup (^{} _{} *…* [cite:…] [§…]) parsed into a tree (no DOM; tested)
+  atlas/calculator.js    The counting calculator in section 3 (#187): a choice of grid, neighbourhood, range and
+                         class gives the neighbours and the count of rules, from counts.js, written out in full
+                         while short (no DOM; tested)
   atlas/paper.js         The paper as data: its sections and their blocks, its revision and how to cite it, and the
                          sources it cites, from the guide's SOURCES; every count comes from counts.js (no DOM; tested)
   atlas/atlas.js         The Atlas on the page: the Atlas button opens and closes it, its contents, Back, Next, the
                          arrow keys and Esc, the Sources page, pausing the lab behind it (isAtlasOpen(), which
-                         animate() checks); Guide and Contests close it first. Builds formulas with the DOM; sets
-                         only textContent
+                         animate() checks); Guide and Contests close it first. Builds formulas, and the
+                         calculator's form, with the DOM; sets only textContent
   atlas/atlas.css        The Atlas's layout, a phone's included; its button takes the Guide button's look
   atlas/atlas-check.html Not bundled: a dev page (/src/atlas/atlas-check.html under `npm run dev`) that checks the
                          Atlas on its own, with the top bar, the guide and the Atlas from index.html and stand-ins for

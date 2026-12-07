@@ -361,3 +361,65 @@ body.atlas-open .top-actions {
     padding: 8px 10px;
   }
 }
+
+/* The counting calculator (#187), in section 3: four choices above the count they give */
+.atlas-calc {
+  margin: 6px 0 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(120, 160, 220, 0.25);
+  border-radius: 8px;
+  background: rgba(77, 163, 255, 0.05);
+}
+.atlas-calc-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 72px 1.4fr;
+  gap: 10px 14px;
+}
+/* On a phone: grid and neighbourhood on one row, then the range, narrow, beside the class */
+@media (max-width: 640px) {
+  .atlas-calc-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .atlas-calc-field {
+    grid-column: span 2;
+  }
+  .atlas-calc-field:nth-child(3) {
+    grid-column: span 1;
+  }
+  .atlas-calc-field:nth-child(4) {
+    grid-column: span 3;
+  }
+}
+.atlas-calc-field {
+  display: grid;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #8fa2bd;
+}
+.atlas-calc-field select {
+  min-width: 0;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid rgba(120, 160, 220, 0.35);
+  border-radius: 6px;
+  background: rgba(10, 13, 18, 0.9);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.atlas-calc-field select:focus-visible {
+  outline: 2px solid rgba(120, 180, 255, 0.9);
+  outline-offset: 1px;
+}
+.atlas-calc-result {
+  display: block;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.atlas-page .atlas-calc-line {
+  margin: 0 0 4px;
+  color: #fff;
+  overflow-wrap: anywhere;
+}

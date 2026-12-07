@@ -46,8 +46,8 @@ local storage: whether GPU compute is on.
  │     result files (public/hall-of-fame/results/) Watch fetches and replays    │
  │ Guide: guide/guide.js ─► steps.js, scenes.js on its own 2D canvas; animate() │
  │   draws nothing behind it; the 3D steps run unbounded/ World + step          │
- │ Atlas: atlas/atlas.js ─► paper.js ─► counts.js; markup.js to the DOM; step 6 │
- │   of the guide links in; animate() draws nothing behind it                   │
+ │ Atlas: atlas/atlas.js ─► paper.js, calculator.js ─► counts.js; markup.js to  │
+ │   the DOM; step 6 of the guide links in; animate() draws nothing behind it   │
  └──────────────────────────────────────────────────────────────────────────────┘
 ```
 

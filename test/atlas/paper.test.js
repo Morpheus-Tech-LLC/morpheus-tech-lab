@@ -61,7 +61,7 @@ test('the title and opening are about exploring Game of Life 3D, not only counti
 });
 
 test('every block parses, and every block is a kind the page can build', () => {
-  const kinds = new Set(['p', 'math', 'h', 'note', 'proof', 'table']);
+  const kinds = new Set(['p', 'math', 'h', 'note', 'proof', 'table', 'calculator']);
   for (const s of SECTIONS) for (const b of s.blocks) assert.ok(kinds.has(b.type), `${s.id}: ${b.type}`);
   for (const { section: s, text } of blockTexts()) assert.doesNotThrow(() => parseInline(text), `${s.id}: ${text}`);
   for (const s of SECTIONS) {
