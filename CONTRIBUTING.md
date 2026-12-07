@@ -238,8 +238,10 @@ into pieces.
    ```
 2. Make your change. Read [AGENTS.md](AGENTS.md) for the code layout, patterns and invariants,
    and [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit.
-3. Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) saying what changed, for
-   a reader of the release notes.
+3. Say what changed, for a reader of the release notes, in a changelog **fragment**: a new file
+   in `changelog.d/` named after your issue and its group, such as `changelog.d/97.changed.md`,
+   holding a line that starts with `- `. Don't edit `CHANGELOG.md`: the fragments are moved into
+   it at release. [changelog.d/README.md](changelog.d/README.md) has the details.
 4. Run `npm run build` and `npm test`, commit with `git commit -s` (below), writing the message
    as [Commit messages](#commit-messages) says, and push the branch to your fork:
    `git push -u origin my-change`.
@@ -261,6 +263,13 @@ git push --force-with-lease
 ```
 
 `--force-with-lease` refuses to overwrite commits on your fork that you haven't fetched.
+
+**A conflict at merge.** If your pull request's only conflict with `development` is mechanical,
+such as two changes adding lines in the same place in a list, the maintainer merging it settles
+it: they merge `development` into your branch, without force-pushing, and say so on the pull
+request. That needs **Allow edits by maintainers**, which GitHub ticks by default when you open
+it. A conflict where two changes really touch the same code comes back to you to resolve, by
+rebasing as above.
 
 ## Commit messages
 
@@ -306,7 +315,8 @@ Releases and hotfixes merge into `main` the same way ([RELEASING.md](RELEASING.m
    before it can merge.
 2. A maintainer reviews it. Push any changes they ask for to the same branch. Then they merge
    it into `development` with a merge commit, [as above](#commit-messages), close the issue it
-   marks `Resolves` as completed, and remove its stage label.
+   marks `Resolves` as completed, and remove its stage label. A mechanical conflict they settle
+   themselves; a real one comes back to you ([Keep your branch current](#keep-your-branch-current)).
 3. The change goes live at the next release.
 
 ## Sign off your commits (DCO)

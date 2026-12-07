@@ -19,14 +19,16 @@ public/hall-of-fame/     The Hall of Fame's pictures (128×128, metadata strippe
 brand.lock               The brand tag the pin came from, and a sha256 per pinned file
 LICENSE                  Apache License 2.0 (MIT through v1.4.0)
 NOTICE                   Copyright notice, and what the license does not cover: the Morpheus Tech name, logo and brand files
-CONTRIBUTING.md          How to contribute: setup from a fork, branches, pull requests, DCO sign-off, changelog;
+CONTRIBUTING.md          How to contribute: setup from a fork, branches, pull requests, DCO sign-off, changelog fragments;
                          handling contest entries (maintainers)
 CODE_OF_CONDUCT.md       Contributor Covenant 2.1, unmodified apart from the enforcement contact
 SECURITY.md              Supported versions (latest only) and private vulnerability reporting
 MANUAL.md                What every mode, setting, file format and limit does; the README keeps one line a mode
 ROADMAP.md               The public roadmap: the engine, new demos, the brand restyle, community
 RELEASING.md             Branches, versions, changelog format and the release steps
-CHANGELOG.md             What each version changed (Keep a Changelog)
+CHANGELOG.md             What each version changed (Keep a Changelog); filled from changelog.d/ at release
+changelog.d/             Changelog fragments, one file per pull request (<issue>.<group>.md); its README gives the format
+scripts/changelog.mjs    `npm run changelog` moves changelog.d/'s fragments into CHANGELOG.md at release; `--check` only checks them
 scripts/brand.mjs        `sync --org <brand repo>` re-pins the brand at a tag (maintainers); `check` verifies the lock
 scripts/verify.mjs       Checks result files from the unbounded engine in Node: by replay, or by lookup with --table;
                          a contest's result is checked against its contest too, and its score printed. Takes
@@ -736,6 +738,8 @@ live cell; with the GPU computing the steps, building and holding those lists, a
   `README.md` (Status), and `ARCHITECTURE.md` (Domain model).
 - New module or data flow: update the module layout here and `ARCHITECTURE.md`.
 - New rule or risk: add it here.
-- User-visible change: add a line under `## [Unreleased]` in `CHANGELOG.md`.
+- User-visible change: add a changelog fragment, `changelog.d/<issue>.<group>.md` (see
+  `changelog.d/README.md`). Never edit `CHANGELOG.md` by hand; `npm run changelog` fills it at
+  release.
 - Release prep, when asked: draft the prep changes in [RELEASING.md](RELEASING.md) (step 2) as
   file edits only. Maintainers commit, merge, tag and deploy.
