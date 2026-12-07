@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/src/style.css">
   <link rel="stylesheet" href="/src/guide/guide.css">
   <link rel="stylesheet" href="/src/atlas/atlas.css">
+  <link rel="stylesheet" href="/src/lexicon/lexicon.css">
   <style>
     #report { position: fixed; left: 16px; bottom: 16px; z-index: 5; max-height: 40vh; overflow: auto; width: min(520px, calc(100vw - 32px));
       padding: 10px 14px; background: #14181fee; border: 1px solid #33404f; border-radius: 6px; color: #d8e2ee;
@@ -76,7 +77,8 @@
     // As controls.js wires them; the Contests banner's own handler is a stand-in
     $('contests-banner').addEventListener('click', () => calls.push('contests'));
     initGuide({ pauseLab, resumeLab, openModes: () => calls.push('modes'), openContests: () => calls.push('contests'), openAtlas: (s) => openAtlas(s) });
-    initAtlas({ pauseLab, resumeLab, beforeOpen: () => isGuideOpen() && $('guide-close').click() });
+    initAtlas({ pauseLab, resumeLab, beforeOpen: () => isGuideOpen() && $('guide-close').click(), openInExplore: (id) => calls.push(`explore:${id}`) });
+    const { ENTRIES } = await import('/src/lexicon/entries.js');
     const TOTAL = SECTIONS.length + 1;
 
     try {
@@ -101,12 +103,13 @@
       ok(page().textContent.includes('Revision 1'), 'which gives the revision');
       ok($('atlas-back').disabled, 'Back is off on the contents');
       const toc = page().querySelectorAll('.atlas-toc > li[data-section]');
-      ok(toc.length === TOTAL, `The contents list every section and the sources (${toc.length})`);
+      ok(toc.length === TOTAL + 1, `The contents list every section, the Lexicon and the sources (${toc.length})`);
       const parts = [...page().querySelectorAll('.atlas-part')].map((h) => h.textContent);
       ok(JSON.stringify(parts.slice(0, 3)) === JSON.stringify(['Part I · The map', 'Part II · What lives there', 'Part III · Why explore it']), `in three parts: ${parts.slice(0, 3).join(', ')}`);
       const inPart = (n) => [...page().querySelectorAll('.atlas-toc')[n].children].map((li) => li.dataset.section ?? 'lexicon').join();
       ok(inPart(0) === 'rule,neighbourhoods,counting,constraints' && inPart(1) === 'lives,lexicon' && inPart(2) === 'why,sources', 'the map is sections 1–4; what lives there, 5 and the Lexicon; then 6 and the sources');
-      ok(page().querySelector('[data-section="lives"]').textContent.includes('Coming with the Lexicon') && page().querySelector('.atlas-toc-item--lexicon').textContent.includes('Coming soon'), 'Section 5 and the Lexicon are coming');
+      ok(page().querySelector('[data-section="lives"]').textContent.includes('Coming soon'), 'Section 5 is coming');
+      ok(page().querySelector('.atlas-toc-item--lexicon .atlas-xref')?.textContent === 'The Lexicon' && !page().querySelector('.atlas-toc-item--lexicon').textContent.includes('Coming soon'), 'The Lexicon is open, a link in part II (#108)');
       ok(page().textContent.includes('How to cite this paper'), 'then how to cite it');
       const bb = atlas.getBoundingClientRect();
       ok(document.elementFromPoint((bb.left + bb.right) / 2, (bb.top + bb.bottom) / 2)?.closest('#atlas-button') || innerWidth <= 640, 'The button stays above the Atlas, where it can be clicked (on a phone, Close takes its place)');
@@ -115,6 +118,11 @@
       for (const s of READABLE) {
         $('atlas-next').click();
         await sleep(50);
+        if (s.part > 2 && $('atlas-count').textContent === 'Lexicon') {
+          ok(title() === 'The Lexicon', 'After part II, Next opens the Lexicon');
+          $('atlas-next').click();
+          await sleep(50);
+        }
         ok(title() === `${s.number}. ${s.title}` && $('atlas-count').textContent === `${s.number} / ${TOTAL}`, `${s.number}. ${s.title}`);
         ok(page().children.length === s.blocks.length + 1, `   its ${s.blocks.length} blocks`);
         const links = [...page().querySelectorAll('.atlas-cite a')];
@@ -167,7 +175,10 @@
       key('ArrowRight');
       ok(title() === '4. Making the space smaller', '→ goes forward');
       key('ArrowRight');
-      ok(title() === '6. Why this lab', 'past section 5, which waits for the Lexicon');
+      ok(title() === 'The Lexicon', 'past section 5, which is coming, to the Lexicon');
+      key('ArrowRight');
+      ok(title() === '6. Why this lab', 'then section 6');
+      key('ArrowLeft');
       key('ArrowLeft');
       ok(title() === '4. Making the space smaller', '← goes back');
       $('atlas-contents-button').click();
@@ -178,6 +189,62 @@
       key('ArrowLeft');
       ok($('atlas-count').textContent === 'Contents', '← from section 1 goes back to the contents');
       ok(noSideScroll(), 'The contents have no sideways scroll');
+
+      section('The Lexicon (#108)');
+      $('atlas-contents-button').click();
+      page().querySelector('.atlas-toc-item--lexicon .atlas-xref').click();
+      await sleep(50);
+      ok(title() === 'The Lexicon' && $('atlas-count').textContent === 'Lexicon', 'The contents open the Lexicon');
+      const cards = [...page().querySelectorAll('.lexicon-card')];
+      ok(cards.length === ENTRIES.length && cards.length === 9, `Its list: the nine ships (${cards.length})`);
+      ok(cards.every((c) => c.textContent.includes('Discovered by Morpheus Tech Lab, 19 November 2026') && c.querySelector('.lexicon-kind').textContent === 'Ship'), '   each a ship, credited to the lab, dated');
+      ok(cards.every((c) => c.querySelector('.lexicon-card-name').textContent && c.querySelector('.lexicon-card-line').textContent && /^B.+\/S/.test(c.querySelector('.lexicon-card-rules').textContent)), '   each with its name, line and rules');
+      ok(noSideScroll(), '   no sideways scroll');
+      cards[0].click();
+      await sleep(300);
+      ok(title() === ENTRIES[0].name && $('atlas-count').textContent === `Lexicon · 1 / ${ENTRIES.length}`, `A card opens its entry: ${title()}`);
+      const canvas = page().querySelector('canvas.lexicon-canvas');
+      ok(canvas && canvas.width > 0 && canvas.getBoundingClientRect().height > 100, `   in its own 3D view (${canvas?.width}×${canvas?.height})`);
+      const pressed = () => page().querySelector('.lexicon-mode[aria-pressed="true"]')?.dataset.mode;
+      ok(pressed() === 'leave', '   opening on Leave the arena');
+      ok([...page().querySelectorAll('.lexicon-mode')].map((b) => b.textContent).join() === 'Leave the arena,Open space,Slide along a wall', '   with Open space and Slide along a wall');
+      ok(page().querySelector('[data-action="play"]').textContent === 'Pause', '   playing');
+      const status = () => page().querySelector('.lexicon-status');
+      const stepButton = page().querySelector('[data-action="step"]');
+      stepButton.click();
+      ok(page().querySelector('[data-action="play"]').textContent === 'Play', '   Step pauses it');
+      for (let i = 0; i < 80 && status().dataset.state !== 'left'; i++) stepButton.click();
+      ok(status().dataset.state === 'left' && /^Left through the \+x wall at generation \d+: a ship of period 1, shift \(1, 0, 0\)\. Deleted at the wall/.test(status().textContent), `   it leaves at the wall: ${status().textContent.slice(0, 60)}…`);
+      ok(/ 0 cells/.test(page().querySelector('.lexicon-readout').textContent), '   and is deleted');
+      page().querySelector('.lexicon-mode[data-mode="open"]').click();
+      ok(pressed() === 'open' && status().textContent.startsWith('Flying in open space'), '   Open space flies it without walls');
+      const slide = page().querySelector('.lexicon-mode[data-mode="slide"]');
+      ok(slide.disabled === (ENTRIES[0].id === 'ship-p1'), '   Slide along a wall is off for a ship that doesn’t wobble');
+      $('atlas-next').click();
+      await sleep(300);
+      ok(title() === ENTRIES[1].name && $('atlas-count').textContent === `Lexicon · 2 / ${ENTRIES.length}` && page().querySelectorAll('canvas').length === 1, 'Next goes to the next entry, with a view of its own');
+      ok(pressed() === 'leave', '   which opens on Leave the arena again');
+      const slide2 = page().querySelector('.lexicon-mode[data-mode="slide"]');
+      if (!slide2.disabled) {
+        slide2.click();
+        for (let i = 0; i < 120 && status().dataset.state !== 'edge'; i++) page().querySelector('[data-action="step"]').click();
+        ok(status().dataset.state === 'edge' && /it is a ship .*can’t leave/.test(status().textContent), `   Slide along a wall ends at the edge: ${status().textContent.slice(0, 70)}…`);
+      }
+      ok(page().querySelector('.lexicon-facts')?.textContent.includes('Period') && page().querySelector('.lexicon-facts').textContent.includes('Morpheus Tech Lab'), '   its facts, period and finder included');
+      $('atlas-back').click();
+      $('atlas-back').click();
+      await sleep(50);
+      ok(title() === 'The Lexicon' && !page().querySelector('canvas'), 'Back from the first entry goes to the list, and its view is gone');
+      page().querySelectorAll('.lexicon-card')[2].click();
+      await sleep(200);
+      calls.length = 0;
+      page().querySelector('[data-action="open-in-explore"]').click();
+      await sleep(50);
+      ok(!isAtlasOpen() && calls.includes(`explore:${ENTRIES[2].id}`), `Open in Explore closes the Atlas and starts the entry (${calls.join()})`);
+      ok(!document.querySelector('canvas.lexicon-canvas'), '   and its view is freed');
+      // Open again, pausing the lab, as Closing expects to find it
+      calls.length = 0;
+      atlas.click();
 
       section('Closing');
       key('Escape');

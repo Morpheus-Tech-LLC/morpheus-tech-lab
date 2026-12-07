@@ -147,7 +147,7 @@ The 3D model was determined to be best represented mathematically by a three dim
   verified ones are listed in each contest's Hall of Fame.
 - **Guide**: a ten-step introduction to cellular automata, with animations and sources.
 - **Atlas**: *An atlas of Life in 3D*, the lab's working paper on 3D Life's rules and what lives
-  in them.
+  in them, with its **Lexicon** of creations, who found them and when.
 
 Game of Life 3D (bounded), Game of Life 2D and Rule 30's stacked view compute on your GPU with
 WebGPU where your browser has it, and on the CPU otherwise, with the same results. Every mode,

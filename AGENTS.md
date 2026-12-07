@@ -77,6 +77,9 @@ test/                    `npm test` (Node's built-in node:test, no dependency): 
                          force, against Packard and Wolfram's table and an independent computation (counts.test.js),
                          its paper's markup, citations, links and printed numbers (paper.test.js), and its
                          counting calculator, every choice against the paper's table (calculator.test.js);
+                         lexicon/ checks the Lexicon's entries, and that each ship becomes the ship it says
+                         (entries.test.js), and that each leaves its arena, slides along a wall or flies in
+                         open space as its entry's view shows it (ships.test.js);
                          flat/ checks the flat board's bit layout, and copying, cropping and pasting boards
                          (board.test.js), the flat view's camera:
                          fit, zoom about the pointer, pan and limits (camera.test.js), Game of Life 2D's engine
@@ -342,7 +345,7 @@ src/
   guide/guide-check.html Not bundled: a dev page (/src/guide/guide-check.html under `npm run dev`) that checks the
                          guide on its own, with its markup and styles from index.html and stand-ins for the lab, so
                          it runs without WebGL; ?step=N&wait leaves step N open, for a look or a screenshot
-  atlas/                 The Atlas (#185): the lab's working paper on Game of Life 3D, and later its Lexicon (#107)
+  atlas/                 The Atlas (#185): the lab's working paper on Game of Life 3D, and its Lexicon (#107, src/lexicon/)
   atlas/counts.js        The paper's numbers, computed: the neighbourhoods, the square's and cube's symmetries,
                          isotropic classes by Burnside's lemma, each class's count as an exponent of 2 (BigInt),
                          digits of 2^e, and the dual of a rule (no DOM; tested)
@@ -355,11 +358,25 @@ src/
   atlas/atlas.js         The Atlas on the page: the Atlas button opens and closes it, its contents, Back, Next, the
                          arrow keys and Esc, the Sources page, pausing the lab behind it (isAtlasOpen(), which
                          animate() checks); Guide and Contests close it first. Builds formulas, and the
-                         calculator's form, with the DOM; sets only textContent
+                         calculator's form, with the DOM; sets only textContent. Shows the Lexicon's pages after
+                         part II, and frees an entry's 3D view when it leaves the page
   atlas/atlas.css        The Atlas's layout, a phone's included; its button takes the Guide button's look
   atlas/atlas-check.html Not bundled: a dev page (/src/atlas/atlas-check.html under `npm run dev`) that checks the
                          Atlas on its own, with the top bar, the guide and the Atlas from index.html and stand-ins for
-                         the lab; ?page=<id>&wait leaves a page open, for a look or a screenshot
+                         the lab; ?page=<id>&wait leaves a page open (an entry: ?page=lexicon/<id>), for a look
+                         or a screenshot
+  lexicon/               The Lexicon (#107, #108): the creations found in the lab's rules, credited and dated
+  lexicon/entries.js     Its entries as data: id, name, kind, rules, cells, who discovered it and when, and a
+                         ship's generation, period and shift; Explore's Ships presets are built from them (no DOM;
+                         tested)
+  lexicon/ships.js       A ship in flight on the lab's engine (World, stepWithDepartures): Leave the arena, Open
+                         space and Slide along a wall, the arena for each, how the run ends and its status line,
+                         and a ship's facts (no DOM; tested)
+  lexicon/view.js        An entry's own 3D view: its renderer, camera, orbit controls and loop, drawn with
+                         explore/view.js; dispose() frees its WebGL context
+  lexicon/lexicon.js     The Lexicon's list and entry pages, with the DOM; Open in Explore calls initAtlas's
+                         openInExplore hook, which controls.js gives; sets only textContent
+  lexicon/lexicon.css    The Lexicon's cards and entry page, a phone's included
   explore/               The Game of Life 3D (unbounded) mode, called Explore until #116 (the code keeps `explore`): the unbounded engine on the page (#37)
   explore/explore.js     Starts and drives the run, the control bar's commands in Game of Life 3D (unbounded), the HUD box and notices
                          (ships leaving, #103), and the save popover; writeJsonFile() and writeTextFile(), which the
@@ -406,8 +423,8 @@ src/
                          what to check by hand
   explore/presets.js     Preset seeds with their own rules: Cube10 and Spreading noise (#39's candidate
                          12345, its cells written out; a test checks them against scripts/bench/candidates.mjs),
-                         and nine Ships (#105, group 'ships'), each with the generation, period and shift it
-                         becomes a ship at, which a test checks on the engine
+                         and nine Ships (#105, group 'ships'), built from the Lexicon's entries
+                         (lexicon/entries.js), whose tests check each on the engine
   unbounded/workbench.html Not bundled: a dev page (/src/unbounded/workbench.html under `npm run dev`) that checks
                          the Worker in the browser and drives a run by hand
   unbounded/memory.html  Not bundled: a dev page (/src/unbounded/memory.html under `npm run dev`) that measures how

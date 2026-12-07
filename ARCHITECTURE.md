@@ -48,6 +48,8 @@ local storage: whether GPU compute is on.
  │   draws nothing behind it; the 3D steps run unbounded/ World + step          │
  │ Atlas: atlas/atlas.js ─► paper.js, calculator.js ─► counts.js; markup.js to  │
  │   the DOM; step 6 of the guide links in; animate() draws nothing behind it   │
+ │   └ Lexicon: lexicon/lexicon.js ─► entries.js; an entry's view.js (its own   │
+ │     renderer) plays ships.js on unbounded/ World + stepWithDepartures       │
  └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -240,7 +242,9 @@ shapes, lifted into world coordinates around the origin (`seed.js`), a preset wi
 (`presets.js`), or a seed file, JSON with the rules and the cells. A preset or a seed file
 replaces the shape and the rules. Presets may have a group, which the Preset and shape lists show
 as an optgroup: the nine Ships (#105), found by #100's search, each record when they become a
-ship, with what period and shift.
+ship, with what period and shift. Their data is the Lexicon's (`src/lexicon/entries.js`, #108),
+so a featured ship shows in the Atlas's Lexicon and in the presets from one source; an entry's
+Open in Explore starts its preset.
 
 The unbounded mode's settings (#69) are one value, `state.explore`: the seed's source and its cells, the
 visitor's rules, the arena, what happens at its edge (`edge`: `'end'`, `'ships'`, #103, `'wrap'`,

@@ -3,7 +3,8 @@
 // The Atlas (#185, #186): the lab's working paper on Game of Life 3D, opened by the Atlas button
 // between Guide and the Contests banner. It opens on its contents; each section is a page of its
 // own, with Back and Next between them, and the last page lists every source the paper cites. The
-// Lexicon joins it later (#108). Like the guide, it covers the lab, which waits behind it paused;
+// Lexicon (#108, src/lexicon/) follows part II: its list, and a page for each entry, whose 3D view
+// this frees when it leaves the page. Like the guide, it covers the lab, which waits behind it paused;
 // the Atlas button stays above it, pressed, and closes it, as do Close and Esc. The words are
 // paper.js's, built with the DOM from markup.js's tree: it sets only textContent.
 
@@ -13,11 +14,22 @@ import {
 } from './paper.js';
 import { parseInline } from './markup.js';
 import { DIMENSIONS, KINDS, RANGES, CLASSES, DEFAULT_CHOICE, calculate } from './calculator.js';
+import { listPage, entryPage, LEXICON_TITLE, LEXICON_SUMMARY } from '../lexicon/lexicon.js';
+import { ENTRIES, entryById } from '../lexicon/entries.js';
 
 const CONTENTS = 'contents';
 const SOURCES_PAGE = 'sources';
-/** Back and Next walk the pages in this order */
-const PAGES = [CONTENTS, ...READABLE.map((s) => s.id), SOURCES_PAGE];
+/** The Lexicon's list (#108); an entry's page is `lexicon/<its id>` */
+const LEXICON = 'lexicon';
+const ENTRY_PREFIX = `${LEXICON}/`;
+/** Back and Next walk the pages in this order: the Lexicon after part II, as the contents list it */
+const PAGES = [
+  CONTENTS,
+  ...READABLE.filter((s) => s.part <= 2).map((s) => s.id),
+  LEXICON,
+  ...READABLE.filter((s) => s.part > 2).map((s) => s.id),
+  SOURCES_PAGE,
+];
 /** Sources comes after the last section, as its own numbered section */
 const SOURCES_NUMBER = SECTIONS.length + 1;
 
@@ -26,6 +38,8 @@ let hooks = null;
 let page = CONTENTS;
 let open = false;
 let labWasPlaying = false;
+/** The open entry page's 3D view, freed when the Atlas leaves the page */
+let entryView = null;
 
 /** @returns {boolean} whether the Atlas is open; the lab skips drawing behind it */
 export function isAtlasOpen() {
@@ -38,6 +52,8 @@ export function isAtlasOpen() {
  * @param {() => boolean} options.pauseLab - pauses a playing simulation; true if it was playing
  * @param {() => void} options.resumeLab - plays it again
  * @param {() => void} [options.beforeOpen] - closes whatever else covers the lab (the guide)
+ * @param {(id: string) => void} [options.openInExplore] - starts a Lexicon entry in Explore, under
+ *   its rules; the Atlas has closed first
  */
 export function initAtlas(options) {
   hooks = options;
@@ -57,8 +73,8 @@ export function initAtlas(options) {
   $('atlas-close')?.addEventListener('click', () => closeAtlas());
   $('atlas-contents-button')?.addEventListener('click', () => go(CONTENTS));
   els.backdrop?.addEventListener('click', () => closeAtlas());
-  els.back.addEventListener('click', () => go(PAGES[PAGES.indexOf(page) - 1]));
-  els.next.addEventListener('click', () => go(PAGES[PAGES.indexOf(page) + 1]));
+  els.back.addEventListener('click', () => go(els.back.dataset.to));
+  els.next.addEventListener('click', () => go(els.next.dataset.to));
   // The other top-bar buttons stay clickable above the Atlas: Guide and Contests close it first.
   // In the capture phase, so it has closed before their own handlers run
   for (const id of ['info-button', 'contests-banner']) {
@@ -103,6 +119,7 @@ export function openAtlas(at = CONTENTS) {
 export function closeAtlas(then) {
   if (!open) return;
   open = false;
+  leaveEntry();
   els.atlas.hidden = true;
   els.backdrop.hidden = true;
   for (const child of document.querySelectorAll('[data-atlas-inert]')) {
@@ -136,20 +153,58 @@ function onKey(event) {
   }
 }
 
-/** @param {string} to - a page of PAGES */
+function leaveEntry() {
+  entryView?.dispose();
+  entryView = null;
+}
+
+/**
+ * Back and Next from a page: the pages in PAGES order, and among the Lexicon's entries, the entry
+ * before or after, from the Lexicon's list and back to the page after it.
+ * @returns {[string | null, string | null]}
+ */
+function neighbours(at) {
+  if (at.startsWith(ENTRY_PREFIX)) {
+    const i = ENTRIES.findIndex((e) => e.id === at.slice(ENTRY_PREFIX.length));
+    const after = PAGES[PAGES.indexOf(LEXICON) + 1] ?? null;
+    return [i > 0 ? ENTRY_PREFIX + ENTRIES[i - 1].id : LEXICON, i < ENTRIES.length - 1 ? ENTRY_PREFIX + ENTRIES[i + 1].id : after];
+  }
+  const i = PAGES.indexOf(at);
+  return [PAGES[i - 1] ?? null, PAGES[i + 1] ?? null];
+}
+
+/** @param {string} to - a page of PAGES, or an entry's `lexicon/<id>` */
 function go(to) {
-  if (!PAGES.includes(to)) to = CONTENTS;
+  const entry = to?.startsWith(ENTRY_PREFIX) ? entryById(to.slice(ENTRY_PREFIX.length)) : null;
+  if (!entry && !PAGES.includes(to)) to = CONTENTS;
+  leaveEntry();
   page = to;
-  const i = PAGES.indexOf(page);
   const section = SECTIONS.find((s) => s.id === page);
+  const [before, after] = neighbours(page);
   els.count.textContent = page === CONTENTS ? 'Contents'
-    : `${section ? section.number : SOURCES_NUMBER} / ${SOURCES_NUMBER}`;
-  els.back.disabled = i === 0;
-  els.next.disabled = i === PAGES.length - 1;
-  els.back.textContent = i === 1 ? 'Contents' : 'Back';
-  els.next.textContent = i === 0 ? 'Start reading' : 'Next';
-  els.atlas.dataset.page = page;
-  els.page.replaceChildren(...(page === CONTENTS ? contentsPage() : page === SOURCES_PAGE ? sourcesPage() : sectionPage(section)));
+    : page === LEXICON ? 'Lexicon'
+      : entry ? `Lexicon · ${ENTRIES.indexOf(entry) + 1} / ${ENTRIES.length}`
+        : `${section ? section.number : SOURCES_NUMBER} / ${SOURCES_NUMBER}`;
+  els.back.disabled = !before;
+  els.next.disabled = !after;
+  els.back.dataset.to = before ?? '';
+  els.next.dataset.to = after ?? '';
+  els.back.textContent = before === CONTENTS ? 'Contents' : before === LEXICON && entry ? 'Lexicon' : 'Back';
+  els.next.textContent = page === CONTENTS ? 'Start reading' : 'Next';
+  els.atlas.dataset.page = entry ? LEXICON : page;
+  let children;
+  if (page === CONTENTS) children = contentsPage();
+  else if (page === SOURCES_PAGE) children = sourcesPage();
+  else if (page === LEXICON) children = listPage((id) => go(ENTRY_PREFIX + id));
+  else if (entry) {
+    const built = entryPage(entry, {
+      openInExplore: (id) => closeAtlas(() => hooks.openInExplore?.(id)),
+      reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    });
+    entryView = built;
+    children = built.elements;
+  } else children = sectionPage(section);
+  els.page.replaceChildren(...children);
   els.page.scrollTop = 0;
   // Keep focus inside: on Next, or Back on the last page
   const target = els.next.disabled ? els.back : els.next;
@@ -336,11 +391,11 @@ function contentsPage() {
       li.append(make('span', 'atlas-toc-summary', section.summary));
       list.append(li);
     }
-    // The Lexicon, after the section that will cite it
+    // The Lexicon (#108), after the section that cites it
     if (Number(part) === 2) {
-      const lexicon = make('li', 'atlas-toc-item atlas-toc-item--soon atlas-toc-item--lexicon');
-      lexicon.append(make('span', 'atlas-toc-name', 'The Lexicon'), make('span', 'atlas-soon', 'Coming soon'),
-        make('span', 'atlas-toc-summary', 'The creations found in the lab’s rules: who found each one and when, each ready to open in the simulator.'));
+      const lexicon = make('li', 'atlas-toc-item atlas-toc-item--lexicon');
+      lexicon.dataset.section = LEXICON;
+      lexicon.append(pageLink(LEXICON, LEXICON_TITLE), make('span', 'atlas-toc-summary', LEXICON_SUMMARY));
       list.append(lexicon);
     }
     // The sources close the last part
