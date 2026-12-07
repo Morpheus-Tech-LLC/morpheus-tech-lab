@@ -38,6 +38,10 @@ says what kind it is: a **Feature**, a **Bug**, or a **Task** (one piece of a pl
 | **Completed** (closed as completed, no label) | A maintainer closes it when its pull request merges into `development`, and removes its stage label | Done. The changelog says when it goes live |
 | **Cancelled** (closed as not planned, no label) | A maintainer closes it at any stage, removes its stage label, and says why in one line | It won't happen. A duplicate is closed as a duplicate, with a link |
 
+A **milestone**, such as `2.1.0`, shows which release an issue is aimed at. It isn't a promise:
+an issue can move to a later one. Maintainers set it, and only on an issue in planning or later
+([RELEASING.md](RELEASING.md#milestones)).
+
 Only maintainers can add labels, assign people and close issues, so a contributor can't move
 their own issue along. Some issues skip a stage, and some go back one:
 
