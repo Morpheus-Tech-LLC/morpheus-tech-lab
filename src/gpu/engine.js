@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Runs Game of Life 3D and Rule 30 (1D and 2D) on the GPU with WebGPU compute shaders.
+// Runs Game of Life 3D (bounded) and Rule 30's stacked 3D view (the lab's 2D variant) on the GPU
+// with WebGPU compute shaders.
 //
 // The CPU functions in matrixFunctions.js are the reference: every grid this yields must equal
 // theirs, cell for cell, and compare.js checks that. Cells live on the GPU packed four to a u32
@@ -8,7 +9,7 @@
 //
 // Game of Life 3D steps the whole size³ grid. Rule 30 only ever grows one layer below its
 // lowest, so the GPU steps just that size² layer, and each grid is built here from the one
-// before it plus the new layer, as evolveRule30() builds it.
+// before it plus the new layer, as evolveRule30_2D() builds it.
 
 import { Grid3D } from '../grid3D.js';
 import gameOfLifeSource from '../shaders/gameOfLife3D.wgsl?raw';
@@ -24,11 +25,10 @@ const DEFAULT_SURVIVAL = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
  * The GPU mode for a run's mode flags, or null if that mode runs on the CPU only. The sandpile
  * has its own GPU path (src/gpu/sandpile.js, #230), not evolveOnGpu().
  */
-export function gpuModeOf({ useRule30, useRule30_2D, useSineWave, useSandpile }) {
+export function gpuModeOf({ useRule30_2D, useSineWave, useSandpile }) {
   if (useSineWave) return null;
   if (useSandpile) return 'sandpile';
   if (useRule30_2D) return 'rule30_2D';
-  if (useRule30) return 'rule30';
   return 'gameOfLife3D';
 }
 
@@ -62,7 +62,7 @@ export function isPlainGrid(grid) {
  *
  * @param {GPUDevice} device
  * @param {object} run
- * @param {'gameOfLife3D'|'rule30'|'rule30_2D'} run.mode
+ * @param {'gameOfLife3D'|'rule30_2D'} run.mode
  * @param {Grid3D} run.seed - a plain grid (see isPlainGrid)
  * @param {number} run.generations
  * @param {boolean} run.wrapping
@@ -72,7 +72,7 @@ export function isPlainGrid(grid) {
 export async function* evolveOnGpu(device, { mode, seed, generations, wrapping, rules, boundaryRules }) {
   const plan = mode === 'gameOfLife3D'
     ? lifePlan(seed, rules, boundaryRules)
-    : rule30Plan(seed, mode === 'rule30_2D');
+    : rule30Plan(seed);
   const { cellCount } = plan;
   const wordCount = Math.ceil(cellCount / 4);
   const slotBytes = wordCount * 4;
@@ -196,11 +196,11 @@ function lifePlan(seed, rules, boundaryRules) {
   };
 }
 
-// Rule 30: the GPU holds only the lowest layer, and each generation reads back the layer below
-// it. As in evolveRule30(), a new layer goes one below the lowest live cell; it becomes the
+// Rule 30 (the 2D variant): the GPU holds only the lowest layer, and each generation reads back
+// the layer below it. As in evolveRule30_2D(), a new layer goes one below the lowest live cell; it becomes the
 // lowest only if it has a live cell. If it has none, every later layer is empty too, on the CPU
 // (which steps the same layer again) and on the GPU (which steps the empty one).
-function rule30Plan(seed, twoD) {
+function rule30Plan(seed) {
   const { size } = seed;
   let bottom = -1;
   for (const [, y] of seed.active) bottom = Math.max(bottom, y);
@@ -216,7 +216,7 @@ function rule30Plan(seed, twoD) {
     kernel: 'rule30',
     cellCount: size * size,
     initial,
-    params: [twoD ? 1 : 0],
+    params: [],
     toGrid(layer, previous) {
       const grid = new Grid3D(size, 0);
       if (bottom < 0) return grid; // an empty grid stays empty

@@ -29,7 +29,7 @@
 
 import { state } from '../state.js';
 import { Grid3D } from '../grid3D.js';
-import { convolve3D, evolveRule30, evolveRule30_2D } from '../matrixFunctions.js';
+import { convolve3D, evolveRule30_2D } from '../matrixFunctions.js';
 import { rule30Shape } from '../shapeGenerators.js';
 import { getGpuDevice } from './device.js';
 import { evolveOnGpu } from './engine.js';
@@ -41,11 +41,11 @@ import { parseRule } from '../flat/rules.js';
 import { startPile } from '../sandpile/run.js';
 import { settleOnGpu } from './sandpile.js';
 
-const CPU_STEP = { gameOfLife3D: convolve3D, rule30: evolveRule30, rule30_2D: evolveRule30_2D };
+const CPU_STEP = { gameOfLife3D: convolve3D, rule30_2D: evolveRule30_2D };
 
 /**
  * @param {object} options
- * @param {'gameOfLife3D'|'rule30'|'rule30_2D'} [options.mode]
+ * @param {'gameOfLife3D'|'rule30_2D'} [options.mode]
  * @param {number} [options.size]
  * @param {number} [options.generations]
  * @param {boolean} [options.wrapping]

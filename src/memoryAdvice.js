@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // How much memory a precomputed run takes, and the advice the settings dialog gives about it
-// (#123): Game of Life 3D (bounded), Rule 30, the sine wave and the sandpile have no hard size or
-// generation caps; their range hints open a popover with the estimate for the current settings,
-// the sizes that suit a typical laptop and a strong desktop, and what happens past them. Above
-// CONFIRM_BYTES, Apply asks first. No DOM; tested in Node.
+// (#123): Game of Life 3D (bounded), Rule 30's stacked 3D view, the sine wave and the sandpile
+// have no hard size or generation caps; their range hints open a popover with the estimate for
+// the current settings, the sizes that suit a typical laptop and a strong desktop, and what
+// happens past them. Above CONFIRM_BYTES, Apply asks first. No DOM; tested in Node.
 //
 // The estimate follows what the run holds at once (AGENTS.md, Risky operations):
 // - every generation's grid, a size³ Uint8Array (Grid3D always allocates the whole cube, so
@@ -53,14 +53,13 @@ export const MAX_GRAINS = { 2: 100_000, 3: 1_000_000 };
 export const SEARCH_MAX = { size: 100_000, generations: 10_000_000 };
 
 /**
- * Rule 30's grid size for `generations`: it grows a cell a generation each way, so the grid is
- * 2g + 1 wide, plus 10% padding (15% in 3D). The size field follows it.
+ * The grid size of Rule 30's stacked 3D view for `generations`: it grows a cell a generation each
+ * way, so the grid is 2g + 1 wide, plus 15% padding. The size field follows it.
  * @param {number} generations
- * @param {boolean} is3D - the 3D toggle (`useRule30_2D` in the code)
  */
-export function rule30Size(generations, is3D) {
-  const padding = Math.ceil(generations * (is3D ? 0.15 : 0.1));
-  return Math.max(2 * generations + 1 + padding, generations + 1 + padding);
+export function rule30Size(generations) {
+  const padding = Math.ceil(generations * 0.15);
+  return 2 * generations + 1 + padding;
 }
 
 /** The grains a sandpile run drops in all. */
@@ -129,8 +128,6 @@ function liveCells({ mode, size, generations: g, seed }) {
   switch (mode) {
     case 'sineWave':
       return size * size * (g + 1);
-    case 'rule30':
-      return g ** 3 / 5.5 + g + 1;
     case 'rule30_2D':
       return 0.4 * g ** 3.55 + g + 1;
     default: { // gameOfLife
@@ -153,7 +150,7 @@ function liveCells({ mode, size, generations: g, seed }) {
 /**
  * What a precomputed run holds in memory, in bytes, by part.
  * @param {object} run
- * @param {'gameOfLife'|'rule30'|'rule30_2D'|'sineWave'|'sandpile'} run.mode
+ * @param {'gameOfLife'|'rule30_2D'|'sineWave'|'sandpile'} run.mode
  * @param {number} run.size - the grid's side (Rule 30's comes from rule30Size())
  * @param {number} run.generations
  * @param {object} [run.seed] - Game of Life 3D (bounded)'s shape settings (seedEstimate())
@@ -176,8 +173,7 @@ export function estimateRun(run) {
   const grids = size ** 3 * frames;
   const cells = liveCells(run);
   const cellBytes = cells * BYTES_PER_LIVE_CELL;
-  const depth = mode === 'rule30' ? 1 : size; // simulationModel.js draws Rule 30 (1D) flat
-  const view = size * size * depth * VIEW_BYTES_PER_CELL;
+  const view = size ** 3 * VIEW_BYTES_PER_CELL;
   return { frames, grids, cells, cellBytes, view, total: grids + cellBytes + view };
 }
 
@@ -214,9 +210,7 @@ export function largestWithin(run, field, budget) {
 
 function withField(run, field, value) {
   const next = { ...run, [field]: value };
-  if (field === 'generations' && (run.mode === 'rule30' || run.mode === 'rule30_2D')) {
-    next.size = rule30Size(value, run.mode === 'rule30_2D');
-  }
+  if (field === 'generations' && run.mode === 'rule30_2D') next.size = rule30Size(value);
   return next;
 }
 
@@ -271,7 +265,7 @@ export function adviceFor(run, field) {
   const est = estimateRun(run);
   const others = field === 'size'
     ? `at ${count(run.generations)} generations`
-    : run.mode === 'rule30' || run.mode === 'rule30_2D'
+    : run.mode === 'rule30_2D'
       ? '(the size follows)'
       : `at size ${count(run.size)}`;
   const range = (budget) => {

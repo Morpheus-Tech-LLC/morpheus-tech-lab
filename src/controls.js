@@ -728,7 +728,7 @@ function updateTriStateVisibility() {
 
 // The mode the Contests banner was clicked in, and its flags, to go back to
 let beforeContests = null;
-const MODE_FLAGS = ['useRule30', 'useRule30_2D', 'useSineWave', 'useSandpile'];
+const MODE_FLAGS = ['useRule30_2D', 'useSineWave', 'useSandpile'];
 
 /**
  * Opens the Contests mode (src/contests/): from its banner by the company logo. It has nothing to
@@ -739,7 +739,6 @@ function enterContests() {
     beforeContests = { mode: state.simulationMode, flags: Object.fromEntries(MODE_FLAGS.map((f) => [f, state[f]])) };
   }
   state.simulationMode = 'contests';
-  state.useRule30 = false;
   state.useRule30_2D = false;
   state.useSineWave = false;
   state.useSandpile = false;

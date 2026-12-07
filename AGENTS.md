@@ -184,14 +184,14 @@ src/
                          popovers, whose Apply runs initSimulation() again, asking first above a high
                          memory estimate (#123); each mode keeps its own settings
   gpu/device.js          WebGPU status ('ready', 'no-webgpu', 'no-adapter', 'device-failed') and the one GPUDevice
-  gpu/engine.js          Game of Life 3D (bounded) and Rule 30 (1D, 2D; only the 2D variant's stacked view is
-                         reached since #215) on the GPU: evolveOnGpu() yields each generation
+  gpu/engine.js          Game of Life 3D (bounded) and Rule 30's stacked 3D view (the 2D variant) on the GPU:
+                         evolveOnGpu() yields each generation
   gpu/sandpile.js        settleOnGpu(): the sandpile's initial sand settled on the GPU, when gpuPays() (#230)
   gpu/computeControl.js  The GPU compute toggle: its GPU/CPU badge, the remembered choice, the "why not" popover
   gpu/compare.js         Not bundled: run from the dev console to check the GPU's generations against the CPU's;
                          compareFlatGpuWithCpu() and compareFlatAll() for Game of Life 2D, forward and backward;
                          compareSandpileGpuWithCpu() and compareSandpileAll() for the sandpile's settling
-  shaders/*.wgsl         The WGSL shaders: gameOfLife3D.wgsl, rule30.wgsl (1D and 2D), life2d.wgsl (Game of Life
+  shaders/*.wgsl         The WGSL shaders: gameOfLife3D.wgsl, rule30.wgsl (the stacked view's 2D variant), life2d.wgsl (Game of Life
                          2D's step and live count), sandpile.wgsl (a parallel toppling pass and a check),
                          compute; flatView.wgsl, the flat view's draw
   flat/                  The flat modes (#210): Game of Life 2D and Rule 30 (#215), on a board drawn flat
@@ -433,8 +433,8 @@ src/
   be born. The Game of Life 3D (unbounded) mode (`src/explore/`) shows it.
 - **Changing a setting rebuilds.** Mode, size, seed or rules all go through `initSimulation()`
   again (from `hudSettings.js`'s popovers, or `controls.js`).
-- **Mode flags.** `state.simulationMode` names the mode, and the booleans `useRule30`,
-  `useRule30_2D`, `useSineWave` and `useSandpile` steer `generateSimulation()`. Size and
+- **Mode flags.** `state.simulationMode` names the mode, and the booleans `useRule30_2D`,
+  `useSineWave` and `useSandpile` steer `generateSimulation()`. Size and
   generations are remembered per mode in `state.modeValues`.
 - **Game of Life 3D (unbounded) streams instead.** `simulationMode === 'explore'` never reaches `initSimulation()`
   or `generateSimulation()`: on the Mode popover's Apply, or another HUD popover's, `controls.js` calls
@@ -471,8 +471,8 @@ src/
   seed-row tool takes clicks there (a tool with `painting: false`). It has no Paint. Its stacked
   3D view is a precomputed mode of its own, `rule30Stack` (`useRule30_2D`), which the Mode popover
   doesn't list: Rule 30's Board popover opens it (`openStackedRule30()`, through
-  `setFlatHooks()`), and its Grid popover goes back to the flat view. `useRule30`, the 1D
-  precomputed run, is never set any more.
+  `setFlatHooks()`), and its Grid popover goes back to the flat view. Rule 30 (1D) has no
+  precomputed run (removed in #226).
 - **Wireworld 3D runs a circuit in a Worker and draws it in the 3D scene** (`src/wireworld/`,
   #220). `simulationMode === 'wireworld'` never reaches `initSimulation()`: the Mode popover's
   Apply calls `enterWireworld()` (`controls.js`), which calls `startWireworld()`; leaving the mode
