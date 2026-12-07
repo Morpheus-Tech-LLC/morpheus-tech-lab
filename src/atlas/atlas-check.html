@@ -249,6 +249,35 @@
       calls.length = 0;
       atlas.click();
 
+      section('Submitting a discovery (#109)');
+      openAtlas('lexicon');
+      await sleep(50);
+      const submit = page().querySelector('.lexicon-submit');
+      ok(submit?.querySelector('h4')?.textContent === 'Submit a discovery' && submit.querySelector('a')?.href.endsWith('/issues/new?template=lexicon.yml'), 'Under the list: Submit a discovery, and the empty form');
+      const { submissionLink } = await import('/src/lexicon/submit.js');
+      const opened = [];
+      const realOpen = window.open;
+      window.open = (url) => { opened.push(url); return { opener: window }; };
+      const pickFile = async (text) => {
+        const input = submit.querySelector('input[type=file]');
+        const files = new DataTransfer();
+        files.items.add(new File([text], 'game-of-life-3d-simulation.json', { type: 'application/json' }));
+        input.files = files.files;
+        input.dispatchEvent(new Event('change'));
+        await sleep(100);
+        return submit.querySelector('.lexicon-submit-status').textContent;
+      };
+      let said = await pickFile(submissionLink(ENTRIES[4]).fileText);
+      ok(said.startsWith(`Already in the Lexicon: ${ENTRIES[4].name}, discovered by`) && opened.length === 0, `a known ship is recognised, and nothing opens: ${said.slice(0, 50)}…`);
+      said = await pickFile(submissionLink({ rules: { birth: [4], survival: [6] }, cells: Int32Array.from([0, 0, 0, 1, 1, 1, 2, 2, 2]) }).fileText);
+      ok(opened.length === 1 && new URL(opened[0]).searchParams.get('rules') === 'B4/S6' && said.includes('opened on GitHub'), 'a new one opens the form, with its rules and seed');
+      window.open = () => null;
+      said = await pickFile(submissionLink({ rules: { birth: [4], survival: [6] }, cells: Int32Array.from([0, 0, 0, 1, 1, 1, 2, 2, 2]) }).fileText);
+      ok(submit.querySelector('.lexicon-submit-status a')?.href.startsWith('https://github.com/') && said.includes('blocked'), 'a blocked tab leaves a link to open it');
+      said = await pickFile('{"cells": []}');
+      ok(!submit.querySelector('.lexicon-submit-status a') && said.length > 10, `a file that isn’t one says why: ${said.slice(0, 50)}…`);
+      window.open = realOpen;
+
       section('Section 5 cites the Lexicon (#188)');
       openAtlas('lives');
       await sleep(50);

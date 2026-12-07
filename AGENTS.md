@@ -8,7 +8,7 @@ pull requests, DCO sign-off, changelog) is in [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ```
 .github/workflows/ci.yml The `build` (npm ci, npm run build, npm test) and `DCO` (sign-off) checks, required on main
-.github/ISSUE_TEMPLATE/  Issue forms: bug_report.yml (type Bug), idea.yml (type Feature; what and why only), both labelled `idea`; config.yml turns off blank issues and links Discussions (GitHub adds the security-report entry itself)
+.github/ISSUE_TEMPLATE/  Issue forms: bug_report.yml (type Bug), idea.yml (type Feature; what and why only), both labelled `idea`; lexicon.yml, a Lexicon discovery (#109), labelled `lexicon`, whose field ids submit.js fills; config.yml turns off blank issues and links Discussions (GitHub adds the security-report entry itself)
 .github/pull_request_template.md  The pull-request template: each issue and its relation, what changed, how it was tested, screenshots, and the checklist
 index.html               All markup: HUD and its popovers, control bar, company panel, info panels, the top bar's
                          buttons (Guide, Atlas and the Contests banner, in #top-actions), the guide and the Atlas
@@ -79,7 +79,9 @@ test/                    `npm test` (Node's built-in node:test, no dependency): 
                          counting calculator, every choice against the paper's table (calculator.test.js);
                          lexicon/ checks the Lexicon's entries, and that each ship becomes the ship it says
                          (entries.test.js), and that each leaves its arena, slides along a wall or flies in
-                         open space as its entry's view shows it (ships.test.js);
+                         open space as its entry's view shows it (ships.test.js), and submitting a discovery:
+                         the matcher up to the 48 symmetries, translation and phase, and the issue form's
+                         link and fields (submit.test.js);
                          flat/ checks the flat board's bit layout, and copying, cropping and pasting boards
                          (board.test.js), the flat view's camera:
                          fit, zoom about the pointer, pan and limits (camera.test.js), Game of Life 2D's engine
@@ -378,6 +380,10 @@ src/
   lexicon/lexicon.js     The Lexicon's list and entry pages, with the DOM; an entry links back to the sections
                          citing it (paper.js's sectionsCiting()); Open in Explore calls initAtlas's
                          openInExplore hook, which controls.js gives; sets only textContent
+  lexicon/match.js       Is it already in the Lexicon? Same rules, and same cells up to translation, the cube's
+                         48 symmetries and, for a ship, its phase (no DOM; tested)
+  lexicon/submit.js      The link that opens the Lexicon discovery issue form, prefilled with the rules and
+                         the seed (no DOM; tested)
   lexicon/lexicon.css    The Lexicon's cards and entry page, a phone's included
   explore/               The Game of Life 3D (unbounded) mode, called Explore until #116 (the code keeps `explore`): the unbounded engine on the page (#37)
   explore/explore.js     Starts and drives the run, the control bar's commands in Game of Life 3D (unbounded), the HUD box and notices

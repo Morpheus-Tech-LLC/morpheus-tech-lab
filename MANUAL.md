@@ -134,6 +134,11 @@ the wall, where Classic Methuselah's rule tests it and deletes it; **Open space*
 so it can't leave and the run ends at the edge. Pause, Step and Restart work the view; **Open in
 Explore** starts the ship in Game of Life 3D (unbounded), under its rules, and closes the Atlas.
 
+Found something new? Under the list, **Submit a simulation file…** checks a simulation file
+against the Lexicon and opens its discovery form on GitHub, filled in, as Save simulation's
+Submit to the Lexicon… does. The first issue opened with a creation is credited with finding it;
+[CONTRIBUTING.md](CONTRIBUTING.md#submitting-to-the-lexicon) says how first and same are judged.
+
 ## Settings of Game of Life 3D (unbounded)
 
 In Game of Life 3D (unbounded), the **Simulation** box comes first. A simulation is a seed and
@@ -246,7 +251,11 @@ to the downloads folder.
 - **Save simulation** saves the seed the run started from, with its rules, as
   `game-of-life-3d-simulation.json`, a simulation file. Loaded with Load simulation…, it runs from
   generation 0, and a Methuselah contest takes it as an entry. For a run carried on from a saved
-  generation, it is the first run's seed.
+  generation, it is the first run's seed. Its popover also has **Submit to the Lexicon…**, for a
+  discovery: it checks the Atlas's Lexicon, and says so if the seed is already there (under the
+  same rules, turned, mirrored, moved or at another phase of its cycle). Otherwise it opens the
+  Lexicon discovery form on GitHub in a new tab, with the rules and the seed filled in. A seed too
+  long for the link is saved as the simulation file instead, to paste into the form.
 - **Save seed** saves that seed's cells alone, as `game-of-life-3d-seed.json`, a seed file.
   Loaded in the Seed box, under File, it runs under the rules in the Rules box.
 

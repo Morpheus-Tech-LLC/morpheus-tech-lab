@@ -18,6 +18,9 @@ import { headingText } from '../contests/format.js';
 import { detectBrowser } from '../browser.js';
 import { openPopover, closePopover, placeOpenPopover } from './popover.js';
 import { holdWidth, countWidth } from '../readouts.js';
+import { findInLexicon } from '../lexicon/match.js';
+import { submissionLink } from '../lexicon/submit.js';
+import { creditText } from '../lexicon/entries.js';
 /** How long after the visitor lets go of the view the camera starts following again. */
 const FOLLOW_AFTER_MS = 3000;
 /** The speed slider's top position runs as fast as possible. */
@@ -200,6 +203,7 @@ export async function toggleSave(kind) {
       hashes: [],
       where: where(save.name),
       ready: true,
+      lexicon: simulation,
     });
     return;
   }
@@ -288,6 +292,42 @@ export async function confirmSave() {
   } catch (err) {
     if (err?.name === 'AbortError') return; // the visitor cancelled the save dialog
     if (session.save === save) fillSave({ status: `Not saved: ${err.message}`, ready: true });
+  }
+}
+
+/**
+ * Submit to the Lexicon… in Save simulation (#109): if the run's seed and rules are already in the
+ * Lexicon, says so; otherwise opens the Lexicon discovery form in a new tab, prefilled, and saves
+ * the simulation file to paste if the seed is too long for the link. Synchronous up to opening
+ * the tab, so the browser lets it open.
+ */
+export async function submitToLexicon() {
+  const save = session.save;
+  const config = session.config;
+  if (save?.kind !== 'simulation' || !config) return;
+  const creation = { rules: config.rules, cells: config.seed ?? config.cells };
+  const known = findInLexicon(creation);
+  if (known) {
+    fillSave({ status: `Already in the Lexicon: ${known.name}, ${creditText(known).replace(/^D/, 'd')}. Nothing was sent.` });
+    return;
+  }
+  const { url, seedInLink, fileText } = submissionLink(creation);
+  const tab = window.open(url, '_blank');
+  if (!tab) {
+    fillSave({ status: 'Your browser blocked the new tab with the Lexicon’s discovery form. Allow pop-ups for the lab, then try again.' });
+    return;
+  }
+  tab.opener = null;
+  if (seedInLink) {
+    fillSave({ status: 'The Lexicon’s discovery form opened on GitHub, in a new tab, with these rules and this seed. Add the name to credit and what it does, then submit it there.' });
+    return;
+  }
+  try {
+    await writeJsonFile(save.name, fileText, 'Game of Life 3D simulation file');
+    if (session.save === save) fillSave({ status: 'The Lexicon’s discovery form opened on GitHub, in a new tab. This seed is too long for the link: paste the text of the simulation file just saved into the form’s Seed.' });
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    if (session.save === save) fillSave({ status: `The form opened, but the simulation file wasn’t saved: ${err.message}. Use Save, then paste its text into the form’s Seed.` });
   }
 }
 
@@ -646,7 +686,7 @@ function showSavePopover(kind) {
 
 // Fills the popover's parts; a part left out stays as it is, except that new text in `what`
 // clears the status and, until it is ready, the Save button
-function fillSave({ title, what, hashes, where, status, ready }) {
+function fillSave({ title, what, hashes, where, status, ready, lexicon }) {
   if (title !== undefined) setText('explore-save-title', title);
   if (what !== undefined) setText('explore-save-what', what);
   if (hashes !== undefined) {
@@ -669,6 +709,9 @@ function fillSave({ title, what, hashes, where, status, ready }) {
   if (status !== undefined || what !== undefined) note('explore-save-status', status ?? null);
   const confirm = document.getElementById('explore-save-confirm');
   if (confirm && (ready !== undefined || what !== undefined)) confirm.hidden = !ready;
+  // Submit to the Lexicon…, in Save simulation only (#109)
+  const lexiconButton = document.getElementById('explore-save-lexicon');
+  if (lexiconButton && (lexicon !== undefined || what !== undefined)) lexiconButton.hidden = !lexicon;
   setText('explore-save-cancel', session.save?.saved ? 'Close' : 'Cancel');
   placeOpenPopover();
 }

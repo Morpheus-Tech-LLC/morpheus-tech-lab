@@ -4,10 +4,14 @@
 // own page, with its facts, its 3D view (view.js) and Open in Explore. atlas.js shows them and
 // moves between them; these only build them, with the DOM, setting only textContent.
 
-import { ENTRIES, KINDS } from './entries.js';
+import { ENTRIES, KINDS, dateText, creditText } from './entries.js';
 import { ShipRun, formShip, shipFacts, MODES, DEFAULT_MODE } from './ships.js';
 import { EntryView } from './view.js';
 import { rulesText } from '../contests/format.js';
+import { parseSeedFile } from '../explore/seed.js';
+import { findInLexicon } from './match.js';
+import { submissionLink, BLANK_FORM } from './submit.js';
+import { REPO } from '../atlas/paper.js';
 
 export const LEXICON_TITLE = 'The Lexicon';
 export const LEXICON_SUMMARY = 'The creations found in the lab’s rules: who found each one and when, each ready to open in the simulator.';
@@ -18,16 +22,6 @@ const make = (tag, className, text) => {
   if (text !== undefined) el.textContent = text;
   return el;
 };
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** 2026-11-19 as "19 November 2026", the same in every browser. */
-export function dateText(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-}
-
-/** "Discovered by …, date", as a card and an entry say it. */
-export const creditText = (entry) => `Discovered by ${entry.discoveredBy}, ${dateText(entry.discovered)}`;
 
 /**
  * The Lexicon's list page.
@@ -53,8 +47,72 @@ export function listPage(open) {
     li.append(card);
     list.append(li);
   }
-  out.push(list);
+  out.push(list, submitPart());
   return out;
+}
+
+/** What a simulation file submits as, in a sentence, and the link to open, if any. */
+export function submitFile(text) {
+  let file;
+  try {
+    file = parseSeedFile(text);
+  } catch (err) {
+    return { message: err.message, url: null };
+  }
+  if (!file.rules) return { message: 'That’s a seed file, without rules. A discovery needs its rules: in Game of Life 3D (unbounded), use Save simulation, which keeps them.', url: null };
+  if (!file.cells.length) return { message: 'That file has no live cells.', url: null };
+  const known = findInLexicon(file);
+  if (known) return { message: `Already in the Lexicon: ${known.name}, ${creditText(known).replace(/^D/, 'd')}. Nothing was sent.`, url: null, entry: known };
+  const { url, seedInLink } = submissionLink(file);
+  return {
+    url,
+    message: seedInLink
+      ? 'The Lexicon’s discovery form opened on GitHub, in a new tab, with its rules and seed. Add the name to credit and what it does, then submit it there.'
+      : 'The Lexicon’s discovery form opened on GitHub, in a new tab. This seed is too long for the link: paste the file’s text into the form’s Seed.',
+  };
+}
+
+/** Submit a discovery (#109): a simulation file, checked against the Lexicon, then the form. */
+function submitPart() {
+  const part = make('div', 'lexicon-submit');
+  part.append(make('h4', 'atlas-subhead', 'Submit a discovery'));
+  const text = make('p', '', 'Found something new? Choose its simulation file, saved with Save simulation in Game of Life 3D (unbounded). The lab checks the Lexicon first, then opens its discovery form on GitHub, filled in. The first issue opened with a creation is credited with finding it. You can also ');
+  const blank = make('a', '', 'open the form empty');
+  blank.href = BLANK_FORM;
+  blank.target = '_blank';
+  blank.rel = 'noopener';
+  text.append(blank, '.');
+  const input = make('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.hidden = true;
+  const choose = make('button', 'lexicon-button', 'Submit a simulation file…');
+  choose.type = 'button';
+  choose.dataset.action = 'submit-file';
+  const status = make('p', 'lexicon-submit-status');
+  status.setAttribute('role', 'status');
+  choose.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const [file] = input.files;
+    input.value = '';
+    if (!file) return;
+    const result = submitFile(await file.text());
+    status.textContent = result.message;
+    if (!result.url) return;
+    // Opened after reading the file, so a browser may block the tab: then a link opens it
+    const tab = window.open(result.url, '_blank');
+    if (tab) {
+      tab.opener = null;
+      return;
+    }
+    const link = make('a', '', 'Open the Lexicon’s discovery form');
+    link.href = result.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    status.replaceChildren(link, ' on GitHub, filled in: your browser blocked the new tab.');
+  });
+  part.append(text, choose, input, status);
+  return part;
 }
 
 /** The entry's facts, as a description list: rules, kind, and for a ship its motion. */
@@ -75,6 +133,15 @@ function facts(entry, form) {
   }
   add('Discovered by', entry.discoveredBy);
   add('Found', dateText(entry.discovered));
+  if (entry.issue) {
+    const dd = make('dd');
+    const link = make('a', '', `Issue #${entry.issue}`);
+    link.href = `${REPO}/issues/${entry.issue}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    dd.append(link);
+    dl.append(make('dt', '', 'Submitted in'), dd);
+  }
   return dl;
 }
 
