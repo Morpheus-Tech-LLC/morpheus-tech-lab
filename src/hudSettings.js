@@ -128,7 +128,7 @@ function runOf(mode) {
   return {
     mode,
     generations,
-    size: mode === 'rule30Stack' ? rule30Size(generations, true) : values.size ?? 50,
+    size: mode === 'rule30Stack' ? rule30Size(generations) : values.size ?? 50,
     is3D,
     initialSand: state.sandpileParams?.initialSand ?? 0,
     perGeneration: state.sandpileParams?.perGeneration ?? 1,
@@ -168,7 +168,6 @@ export async function startRun(run) {
   const { mode } = run;
   closeAdvice();
   state.simulationMode = mode;
-  state.useRule30 = false; // Rule 30 (1D) is drawn flat (src/flat/, #215)
   state.useRule30_2D = mode === 'rule30Stack'; // the engine's name for Rule 30 in 3D
   state.useSineWave = mode === 'sineWave';
   state.useSandpile = mode === 'sandpile';
@@ -382,7 +381,7 @@ function wireGrid() {
   const follow = () => {
     const mode = state.simulationMode;
     const gens = Math.max(1, parseInt(generations.value, 10) || 1);
-    if (mode === 'rule30Stack') size.value = String(rule30Size(gens, true));
+    if (mode === 'rule30Stack') size.value = String(rule30Size(gens));
     else if (mode === 'sandpile') {
       const { initialSand, perGeneration, dims } = gridDraft();
       const grains = sandpileGrains({
@@ -467,7 +466,7 @@ function gridDraft() {
   const run = runOf(state.simulationMode);
   const int = (id) => (byId(id).value.trim() === '' ? NaN : Number(byId(id).value));
   run.generations = int('sim-generations');
-  run.size = run.mode === 'rule30Stack' ? rule30Size(Math.max(1, run.generations || 1), true) : int('sim-size');
+  run.size = run.mode === 'rule30Stack' ? rule30Size(Math.max(1, run.generations || 1)) : int('sim-size');
   run.initialSand = int('sandpile-initial-sand');
   run.perGeneration = int('sandpile-per-generation');
   run.dims = byId('sandpile-3d').checked ? 3 : 2;

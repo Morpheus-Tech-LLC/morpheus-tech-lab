@@ -45,8 +45,6 @@ test('the other modes: near generateSimulation() on the CPU, as measured for #12
   // summed over every generation, measured in Node with the GPU off
   const MEASURED = [
     { run: { mode: 'gameOfLife', size: 50, generations: 100, seed: CUBE }, cells: 1_217_136 },
-    { run: { mode: 'rule30', size: 106, generations: 50 }, cells: 24_946 },
-    { run: { mode: 'rule30', size: 211, generations: 100 }, cells: 183_477 },
     { run: { mode: 'rule30_2D', size: 109, generations: 50 }, cells: 430_160 },
     { run: { mode: 'rule30_2D', size: 216, generations: 100 }, cells: 5_043_861 },
     { run: { mode: 'rule30_2D', size: 324, generations: 150 }, cells: 21_831_353 },
@@ -102,15 +100,13 @@ test('the 3D sandpile: a cube a frame, its frames counted from real runs, its si
 
 test('the grids are size³ bytes per generation kept, whatever the mode but the sandpile', () => {
   assert.equal(estimateRun({ mode: 'gameOfLife', size: 50, generations: 100, seed: CUBE }).grids, 50 ** 3 * 101);
-  assert.equal(estimateRun({ mode: 'rule30', size: 211, generations: 100 }).grids, 211 ** 3 * 101);
+  assert.equal(estimateRun({ mode: 'rule30_2D', size: 216, generations: 100 }).grids, 216 ** 3 * 101);
   assert.equal(estimateRun({ mode: 'sandpile', size: 50, generations: 1000 }).frames, 1251);
 });
 
 test("Rule 30's size follows its generations as the dialog always set it", () => {
-  assert.equal(rule30Size(50, false), 106);
-  assert.equal(rule30Size(100, false), 211);
-  assert.equal(rule30Size(50, true), 109);
-  assert.equal(rule30Size(100, true), 216);
+  assert.equal(rule30Size(50), 109);
+  assert.equal(rule30Size(100), 216);
   assert.equal(sandpileSize(1000), 29, 'the sandpile\'s follows the grains it drops (#219)');
   assert.equal(sandpileSize(10), 20);
   assert.equal(sandpileSize(100_000), 257);
@@ -133,8 +129,7 @@ test('every default run within the old caps runs without asking', () => {
     { mode: 'gameOfLife', size: 200, generations: 100, seed: CUBE },
     { mode: 'gameOfLife', size: 200, generations: 100, seed: { shape: 'octahedron', size: 8, density: 1 } },
     { mode: 'sineWave', size: 200, generations: 100 },
-    { mode: 'rule30', size: rule30Size(100, false), generations: 100 },
-    { mode: 'rule30_2D', size: rule30Size(100, true), generations: 100 },
+    { mode: 'rule30_2D', size: rule30Size(100), generations: 100 },
     { mode: 'sandpile', size: 50, generations: 1000, initialSand: 0 },
     { mode: 'sandpile', size: 80, generations: 1000, initialSand: 0 },
   ];
@@ -145,7 +140,7 @@ test('every default run within the old caps runs without asking', () => {
 
 test('a run past the threshold asks first', () => {
   assert.ok(needsConfirmation({ mode: 'gameOfLife', size: 400, generations: 100, seed: CUBE }));
-  assert.ok(needsConfirmation({ mode: 'rule30_2D', size: rule30Size(150, true), generations: 150 }));
+  assert.ok(needsConfirmation({ mode: 'rule30_2D', size: rule30Size(150), generations: 150 }));
   assert.ok(needsConfirmation({ mode: 'sandpile', size: 500, generations: 10_000 }));
   assert.ok(estimateRun({ mode: 'gameOfLife', size: 400, generations: 100, seed: CUBE }).total > CONFIRM_BYTES);
 });
@@ -164,7 +159,7 @@ test('the suggested ranges are the largest values within each budget', () => {
       assert.ok(n >= 1, `${run.mode} ${field}`);
       const at = (value) => {
         const next = { ...run, [field]: value };
-        if (field === 'generations' && run.mode.startsWith('rule30')) next.size = rule30Size(value, run.mode === 'rule30_2D');
+        if (field === 'generations' && run.mode === 'rule30_2D') next.size = rule30Size(value);
         return estimateRun(next).total;
       };
       assert.ok(at(n) <= budget && at(n + 1) > budget, `${run.mode} ${field}: ${n}`);
@@ -196,7 +191,7 @@ test('what the hint and its popover say', () => {
   assert.deepEqual(advice.suggestions.map((s) => s.label), ['Typical laptop (1.5 GB)', 'Strong desktop (4.0 GB)']);
   assert.match(advice.suggestions[0].text, /^up to \d+ at 100 generations$/);
   assert.match(adviceFor(run, 'generations').suggestions[0].text, /^up to [\d,]+ generations at size 50$/);
-  assert.match(adviceFor({ mode: 'rule30', size: 211, generations: 100 }, 'generations').suggestions[0].text, /\(the size follows\)$/);
+  assert.match(adviceFor({ mode: 'rule30_2D', size: 216, generations: 100 }, 'generations').suggestions[0].text, /\(the size follows\)$/);
   assert.match(advice.past, /Above 2\.0 GB, Apply asks first\.$/);
   assert.match(confirmText({ mode: 'gameOfLife', size: 400, generations: 100, seed: CUBE }), /^This run, a 400³ grid over 100 generations, needs about [\d.]+ GB by estimate/);
   assert.match(outOfMemoryText({ mode: 'gameOfLife', size: 400, generations: 1000 }), /^The browser refused the memory for a 400³ grid over 1,000 generations/);

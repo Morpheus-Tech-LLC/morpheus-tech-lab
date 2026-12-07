@@ -79,7 +79,6 @@ export const state = {
   // Game of Life 3D (bounded)'s shape, kept while Rule 30 runs on its own (src/hudSettings.js)
   lifeShapeKey: "cube",
   simulationMode: "explore", // the lab opens in Explore (src/explore/)
-  useRule30: false,
   useRule30_2D: false,
   useSineWave: false,
   useSandpile: false,
@@ -184,7 +183,6 @@ export const state = {
     this.simulationData = null;
     this.simulationModel = null;
     // this.shapeKey = "cube";
-    // Don't reset useRule30 - it persists until explicitly changed
   }
 };
 

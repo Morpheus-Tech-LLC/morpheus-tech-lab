@@ -24,7 +24,7 @@ export async function initSimulation() {
   // What this run asks for, to say so if the browser refuses its memory (#123)
   const asked = {
     mode: state.useSandpile ? 'sandpile' : state.useSineWave ? 'sineWave'
-      : state.useRule30_2D ? 'rule30_2D' : state.useRule30 ? 'rule30' : 'gameOfLife',
+      : state.useRule30_2D ? 'rule30_2D' : 'gameOfLife',
     size: state.sim_size,
     generations: state.sim_generations,
     initialSand: state.sandpileParams?.initialSand,
@@ -57,7 +57,6 @@ export async function initSimulation() {
       simSize,
       simGenerations,
       simSeed,
-      state.useRule30,
       state.useRule30_2D,
       state.useSineWave,
       state.useSandpile,
@@ -66,10 +65,9 @@ export async function initSimulation() {
     if (run !== latestRun) return; // a newer rebuild started; its result wins
     state.simulationData = simulationData;
 
-    const depth = state.useRule30 ? 1 : simSize;
     // A flat sandpile draws its grains as columns, not one point per cell of the cube
-    const capacity = state.useSandpile ? pointCapacity(simSize, state.sandpileParams.dims) : simSize * simSize * depth;
-    state.simulationModel = await buildSimulationModel(simSize, depth, capacity);  // Simulation Model
+    const capacity = state.useSandpile ? pointCapacity(simSize, state.sandpileParams.dims) : simSize ** 3;
+    state.simulationModel = await buildSimulationModel(simSize, simSize, capacity);  // Simulation Model
     
     // Model Data to build scene
     const geometry = state.simulationModel.geometry;
@@ -87,7 +85,7 @@ export async function initSimulation() {
         if (child.material) child.material.dispose();
       });
     }
-    const wireframeGridHelper = createWireframeGrid(simSize, depth);
+    const wireframeGridHelper = createWireframeGrid(simSize, simSize);
     state.simulationModel.wireframeGridHelper = wireframeGridHelper;
     wireframeGridHelper.visible = state.showWireframeGrid ?? false;
     scene.add(wireframeGridHelper);

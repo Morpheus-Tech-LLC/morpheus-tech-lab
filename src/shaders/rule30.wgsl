@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Rule 30, 1D and 2D: one layer per dispatch.
+// Rule 30's stacked 3D view, the lab's 2D variant: one layer per dispatch.
 //
-// The references are evolveRule30() and evolveRule30_2D() in src/matrixFunctions.js. Each of
-// their generations keeps every layer it has and adds one new layer (y) below the lowest one,
-// computed from that lowest layer alone. So the GPU only steps that layer: `current` is the
+// The reference is evolveRule30_2D() in src/matrixFunctions.js. Each of its generations keeps
+// every layer it has and adds one new layer (y) below the lowest one, computed from that lowest
+// layer alone. So the GPU only steps that layer: `current` is the
 // lowest layer, `next` the one below it. src/gpu/engine.js puts each new layer into the grid,
 // where the CPU would. A layer of size × size cells is packed four to a u32 word, cell x + z*size;
 // each invocation writes one whole word.
@@ -15,9 +15,9 @@ struct Params {
   wordCount: u32,  // ceil(cellCount / 4)
   wrap: u32,       // 1: the edges wrap around; 0: neighbours clamp to the grid, as on the CPU
   rowWords: u32,   // words per row of the dispatch (workgroups along x × 64)
-  twoD: u32,       // 1: Rule 30 2D; 0: Rule 30 (1D)
   _pad0: u32,
   _pad1: u32,
+  _pad2: u32,
 }
 
 @group(0) @binding(0) var<uniform> params: Params;
@@ -50,12 +50,8 @@ fn rowResult(x: u32, z: u32) -> u32 {
 fn nextCell(i: u32) -> u32 {
   let x = i % params.size;
   let z = i / params.size;
-  var v = rowResult(x, z);
-  if (params.twoD == 1u) {
-    // 2D: the rows either side (along z) flip the middle row's result by their parity
-    v = v ^ rowResult(x, neighbour(z, -1)) ^ rowResult(x, neighbour(z, 1));
-  }
-  return v;
+  // The row's own Rule 30 result, flipped by the parity of the rows either side (along z)
+  return rowResult(x, z) ^ rowResult(x, neighbour(z, -1)) ^ rowResult(x, neighbour(z, 1));
 }
 
 @compute @workgroup_size(64)

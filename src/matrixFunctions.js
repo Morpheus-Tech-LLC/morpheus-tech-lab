@@ -10,7 +10,7 @@ import { settleOnGpu, gpuPays } from './gpu/sandpile.js';
 // Matrix evolution
 // ---------------------------
 
-export async function generateSimulation(size, generations, shapeFn, useRule30 = false, useRule30_2D = false, useSineWave = false, useSandpile = false, sandpileParams = null) {
+export async function generateSimulation(size, generations, shapeFn, useRule30_2D = false, useSineWave = false, useSandpile = false, sandpileParams = null) {
   const history = [];
   
   if (useSineWave) {
@@ -48,7 +48,7 @@ export async function generateSimulation(size, generations, shapeFn, useRule30 =
 
     // Compute on the GPU where it can. It gives the same grids as the CPU, so if it stops
     // part way (the device is lost, say), the CPU loop below carries on from its last grid.
-    const gpuMode = state.gpuCompute ? gpuModeOf({ useRule30, useRule30_2D, useSineWave, useSandpile }) : null;
+    const gpuMode = state.gpuCompute ? gpuModeOf({ useRule30_2D, useSineWave, useSandpile }) : null;
     if (gpuMode && generations > 0) {
       const device = await getGpuDevice();
       if (device && isPlainGrid(grid)) {
@@ -74,8 +74,6 @@ export async function generateSimulation(size, generations, shapeFn, useRule30 =
     for (let i = history.length - 1; i < generations; i++) {
       if (useRule30_2D) {
         grid = evolveRule30_2D(grid);
-      } else if (useRule30) {
-        grid = evolveRule30(grid);
       } else {
         grid = convolve3D(grid);
       }
@@ -125,93 +123,8 @@ export function convolve3D(grid) {
 }
 
 // ---------------------------
-// Rule 30 evolution (1D CA in 3D space)
-// ---------------------------
-
-/**
- * Rule 30: A 1D cellular automaton that evolves downward in 3D space.
- * Each layer (y-level) is computed from the layer above it using Rule 30.
- * Rule 30 pattern: 111→0, 110→0, 101→0, 100→1, 011→1, 010→1, 001→1, 000→0
- */
-export function evolveRule30(grid) {
-  const size = grid.size;
-  const newGrid = new Grid3D(size, 0);
-  const wrapping = state.gridWrapping ?? true;
-
-  // Rule 30 lookup table
-  const rule30 = {
-    '111': 0,
-    '110': 0,
-    '101': 0,
-    '100': 1,
-    '011': 1,
-    '010': 1,
-    '001': 1,
-    '000': 0
-  };
-
-  // Find the bottommost layer that has any cells using the active array
-  let bottomLayer = -1;
-  for (const [x, y, z] of grid.active) {
-    bottomLayer = Math.max(bottomLayer, y);
-  }
-
-  // If no cells found, return empty grid
-  if (bottomLayer === -1) {
-    return newGrid;
-  }
-
-  // Copy all existing cells to the new grid
-  for (const [x, y, z] of grid.active) {
-    newGrid.set(x, y, z, 1);
-  }
-
-  // If we've reached the bottom of the space, can't evolve further
-  if (bottomLayer >= size - 1) {
-    return newGrid;
-  }
-
-  // Evolve one new layer below the bottommost layer
-  const newLayerY = bottomLayer + 1;
-  const sourceLayerY = bottomLayer; // Evolve from the bottommost layer
-
-  // Helper to get neighbor value with wrapping
-  const getNeighbor = (x, y, z, dx) => {
-    const nx = x + dx;
-    if (wrapping) {
-      return grid.get(grid._wrap(nx), y, z);
-    } else {
-      const clampedX = Math.max(0, Math.min(size - 1, nx));
-      return grid.get(clampedX, y, z);
-    }
-  };
-
-  // For each z slice, evolve the new layer based on the source layer
-  for (let z = 0; z < size; z++) {
-    for (let x = 0; x < size; x++) {
-      // Get the three neighbors from the source layer (left, center, right)
-      const left = getNeighbor(x, sourceLayerY, z, -1);
-      const center = grid.get(x, sourceLayerY, z);
-      const right = getNeighbor(x, sourceLayerY, z, 1);
-      
-      // Create pattern string - ensure values are 0 or 1
-      const pattern = `${left}${center}${right}`;
-      
-      // Apply Rule 30
-      const newValue = rule30[pattern] !== undefined ? rule30[pattern] : 0;
-      
-      // Set the cell in the new layer below
-      if (newValue === 1) {
-        newGrid.set(x, newLayerY, z, 1);
-      }
-    }
-  }
-
-  return newGrid;
-}
-
-// ---------------------------
-// Rule 30 2D evolution (2D CA in 3D space)
+// Rule 30 2D evolution (2D CA in 3D space): Rule 30's stacked 3D view (rule30Stack). Rule 30
+// (1D) has no precomputed run; it runs on the flat view (src/flat/, #215, #226).
 // ---------------------------
 
 /**
@@ -225,7 +138,7 @@ export function evolveRule30_2D(grid) {
   const newGrid = new Grid3D(size, 0);
   const wrapping = state.gridWrapping ?? true;
 
-  // Rule 30 lookup table (same as 1D version)
+  // Rule 30 lookup table
   const rule30 = {
     '111': 0,
     '110': 0,
